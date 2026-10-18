@@ -1,0 +1,29 @@
+# Python environments and cache
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+.pytest_cache/
+
+# Environment Variables & Credentials (CRITICAL)
+.env
+.aws/
+credentials.json
+token.txt
+
+# Local Data Storage (Do not commit raw/clean data)
+data/
+*.csv
+*.xlsx
+*.xml
+*.json
+*.parquet
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
