@@ -17,8 +17,11 @@ Environment variables: BUCKET (required), SFOE_URL (optional override)
 from __future__ import annotations
 
 import os
+from datetime import date
 
 import ingest_utils as iu
+
+STALE_AFTER_DAYS = 21  # weekly statistic: warn when the newest week is > 3 weeks old
 
 LOG = iu.LOG
 DEFAULT_URL = "https://www.uvek-gis.admin.ch/BFE/ogd/17/ogd17_fuellungsgrad_speicherseen.csv"
@@ -35,8 +38,16 @@ def lambda_handler(event, context):
         key = (f"raw/sfoe/dataset=reservoir_levels/{iu.ingest_partition()}/"
                f"ogd17_fuellungsgrad_speicherseen_{iu.ingest_stamp()}.csv")
         iu.put_raw(key, body, "text/csv", {"source-url": url, "last-week": last_week})
-        results.append({"item": "reservoir_levels", "status": "ok",
-                        "rows": len(lines) - 1, "last_week": last_week})
+        age_days = None
+        try:
+            age_days = (iu.now_utc().date() - date.fromisoformat(last_week)).days
+            if age_days > STALE_AFTER_DAYS:
+                LOG.warning("SFOE data is stale: last week %s is %d days old "
+                            "(source not updated; check BFE/opendata.swiss)", last_week, age_days)
+        except (TypeError, ValueError):
+            LOG.warning("Could not read the last week from the file: %r", last_week)
+        results.append({"item": "reservoir_levels", "status": "ok", "rows": len(lines) - 1,
+                        "last_week": last_week, "age_days": age_days})
     except Exception as err:
         LOG.exception("Failed reservoir_levels")
         results.append({"item": "reservoir_levels", "status": "error", "error": str(err)[:200]})

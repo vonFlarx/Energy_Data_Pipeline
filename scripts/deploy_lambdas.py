@@ -58,6 +58,10 @@ FUNCTIONS = {
                      description="ENTSO-E prices, load, generation -> raw/entsoe"),
     "meteoswiss": ingest("meteoswiss", timeout=600, memory=512, env={"WORKERS": "8"},
                          schedule="cron(0 8 * * ? *)",  # daily, after MeteoSwiss daily values
+                         # "recent" files only reach back to Jan 1 of this year, so the
+                         # "historical" files must be re-fetched once a year after rollover.
+                         extra_schedules={"historical-yearly": ("cron(0 9 15 1 ? *)",
+                                                                {"kind": "historical"})},
                          description="MeteoSwiss SMN + precip stations, daily -> raw/meteoswiss"),
     "slf": ingest("slf", timeout=300, memory=512, env={"PERIOD_DAYS": "7"},
                   schedule="cron(0 7 * * ? *)",
@@ -70,10 +74,13 @@ FUNCTIONS = {
                         description="World Bank Pink Sheet (monthly) -> raw/worldbank"),
     "silver": {"name": "swissenergy-bronze-to-silver", "dirs": ["transformations"],
                "handler": "bronze_to_silver.lambda_handler", "role": TRANSFORM_ROLE,
-               "layers": [PANDAS_LAYER], "timeout": 900, "memory": 3008,
+               "layers": [PANDAS_LAYER], "timeout": 900, "memory": 3008,  # account maximum
                "env": {"GLUE_DATABASE": GLUE_DATABASE},
-               "schedule": "cron(0 13 * * ? *)",       # daily, after the ENTSO-E run
-               "description": "Bronze -> Silver (ENTSO-E): Parquet in clean/, Glue tables"},
+               "schedule": "cron(0 13 * * ? *)",       # daily, after all ingestion runs
+               # after the yearly MeteoSwiss historical fetch (Jan 15, 09:00)
+               "extra_schedules": {"meteoswiss-rebuild-yearly": (
+                   "cron(0 10 15 1 ? *)", {"mode": "rebuild", "sources": ["meteoswiss"]})},
+               "description": "Bronze -> Silver (all sources): Parquet in clean/, Glue tables"},
 }
 
 TRUST = {"Version": "2012-10-17", "Statement": [{
@@ -175,17 +182,23 @@ def ensure_function(lam, cfg: dict, role_arn: str) -> str:
 
 
 def ensure_schedule(events, lam, key: str, cfg: dict, fn_arn: str) -> None:
-    rule = f"swissenergy-{key}-schedule"
-    rule_arn = events.put_rule(Name=rule, ScheduleExpression=cfg["schedule"], State="ENABLED",
-                               Description=f"Scheduled run of {cfg['name']}")["RuleArn"]
-    events.put_targets(Rule=rule, Targets=[{"Id": "lambda", "Arn": fn_arn}])
-    try:
-        lam.add_permission(FunctionName=cfg["name"], StatementId="eventbridge-schedule",
-                           Action="lambda:InvokeFunction", Principal="events.amazonaws.com",
-                           SourceArn=rule_arn)
-    except lam.exceptions.ResourceConflictException:
-        pass  # permission already exists
-    print(f"rule   {rule} {cfg['schedule']}")
+    """The main schedule plus optional extra ones that pass a fixed event."""
+    schedules = {"schedule": (cfg["schedule"], None), **cfg.get("extra_schedules", {})}
+    for suffix, (expression, payload) in schedules.items():
+        rule = f"swissenergy-{key}-{suffix}"
+        rule_arn = events.put_rule(Name=rule, ScheduleExpression=expression, State="ENABLED",
+                                   Description=f"Scheduled run of {cfg['name']}")["RuleArn"]
+        target = {"Id": "lambda", "Arn": fn_arn}
+        if payload is not None:
+            target["Input"] = json.dumps(payload)
+        events.put_targets(Rule=rule, Targets=[target])
+        try:
+            lam.add_permission(FunctionName=cfg["name"], StatementId=f"eventbridge-{suffix}",
+                               Action="lambda:InvokeFunction", Principal="events.amazonaws.com",
+                               SourceArn=rule_arn)
+        except lam.exceptions.ResourceConflictException:
+            pass  # permission already exists
+        print(f"rule   {rule} {expression}" + (f" {json.dumps(payload)}" if payload else ""))
 
 
 def main() -> None:

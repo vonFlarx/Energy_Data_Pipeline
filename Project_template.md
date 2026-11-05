@@ -45,7 +45,9 @@ Energy_Data_Pipeline/
 │   ├── sfoe/                          # Weekly reservoir CSV
 │   └── worldbank/                     # Monthly Pink Sheet XLSX
 ├── transformations/                   # Data processing and Athena SQL DDLs
-│   ├── bronze_to_silver.py
+│   ├── bronze_to_silver.py            # Silver Lambda entry point (all sources)
+│   ├── silver_common.py               # Shared I/O, merge-by-year, region mapping
+│   ├── silver_<source>.py             # entsoe, meteoswiss, slf, sfoe, worldbank
 │   ├── qc_engine.py                   # Range, step, persistence checks
 │   ├── silver_to_gold.sql
 │   └── athena_schema_setup.sql
@@ -63,7 +65,9 @@ Energy_Data_Pipeline/
 **Current State (2026-11-05):**
 *   All five ingestion Lambdas are deployed in `us-east-1`, scheduled, and tested.
 *   Historical backfill done for ENTSO-E (2015 → today), MeteoSwiss (daily, full record) and SLF (full record). SFOE and World Bank snapshots contain their full history.
-*   Switzerland switched to 15-minute day-ahead intervals; ENTSO-E responses carry their resolution per period (`PT15M` / `PT60M`).
+*   Switzerland switched to 15-minute day-ahead intervals with delivery day 2026-11-04 (DE_LU and FR on 2025-10-01); ENTSO-E responses carry their resolution per period (`PT15M` / `PT60M`).
+*   Silver layer complete for all five sources (see Phase 2). Yearly schedules on Jan 15 re-fetch the MeteoSwiss historical files (09:00 UTC) and rebuild `meteoswiss_daily` (10:00 UTC), because MeteoSwiss "recent" files only start on Jan 1 of the current year.
+*   The World Bank publishes each Pink Sheet update under a new URL; the ingestion Lambda discovers the current link on the commodity-markets page every run.
 *   Known ENTSO-E quirks for Silver: responses cover whole CET delivery days (windows overlap → deduplicate); DE_LU returns two parallel price series distinguished by `classificationSequence_AttributeInstanceComponent.position` (keep the column, default to position 1); compressed curves (curveType A03) must be forward-filled.
 
 ### Phase 1: Ingestion & Backfilling
@@ -73,9 +77,23 @@ Energy_Data_Pipeline/
 
 ### Phase 2: Silver Layer & Quality Control
 *   [x] **Task 2.1:** `transformations/qc_engine.py` (RQ4): Range, Step and Persistence checks; failed rows are kept and flagged (`qc_flag_missing`, `qc_flag_range`, `qc_flag_step`, `qc_flag_persistence`, `qc_flag_any`).
-*   [x] **Task 2.2a:** `transformations/bronze_to_silver.py` for ENTSO-E (Lambda `swissenergy-bronze-to-silver`, daily 13:00 UTC; `{"mode":"rebuild"}` reprocesses all raw files). Glue tables `entsoe_prices`, `entsoe_load`, `entsoe_generation` (Parquet, partitioned by year): UTC, deduplicated (latest ingest wins), `resolution` + `duration_minutes`.
-*   [ ] **Task 2.2b:** Silver for MeteoSwiss, SLF, SFOE and World Bank, incl. station → SFOE region mapping (Wallis, Graubünden, Tessin, übrige Schweiz).
+*   [x] **Task 2.2:** Silver for all sources. Lambda `swissenergy-bronze-to-silver` (daily 13:00 UTC, incremental; `{"mode":"rebuild","sources":[...]}` reprocesses Bronze). Entry point `transformations/bronze_to_silver.py`, one module per source (`silver_<source>.py`), shared I/O and merge logic in `silver_common.py`. All tables are Parquet in `clean/<table>/`, registered in Glue database `swissenergy`, latest ingestion wins on duplicate keys, rows are flagged, never dropped:
+
+    | Table | Grain | Rows (2026-11-05) | Notes |
+    | :--- | :--- | ---: | :--- |
+    | `entsoe_prices` | interval × zone × sequence | 805,570 | 2015 →; PT60M / PT15M, `duration_minutes` |
+    | `entsoe_load` | interval (CH) | 103,833 | |
+    | `entsoe_generation` | interval × production type × direction (CH) | 609,135 | |
+    | `meteoswiss_daily` | collection × station × UTC day | 3,524,704 | 1991 → (WMO 1991–2020 normal); temp, precip (0–0 and 6–6 UTC), snow depth, radiation, sunshine, humidity |
+    | `meteoswiss_stations` | station | 300 | canton → `sfoe_region` |
+    | `slf_snow_daily` | network × station × UTC day | 2,235,622 | 1991 →; IMIS + study plots; `hs_cm`, `hn_1d_cm`, `hnw_1d_mm` |
+    | `slf_stations` | station | 307 | canton → `sfoe_region` |
+    | `sfoe_reservoirs` | week × region | 6,980 | 2000 →; `stored_gwh`, `capacity_gwh`, `fill_pct` |
+    | `worldbank_commodities` | month × commodity | 50,977 | 1960 →; 71 commodities, nominal USD |
+
+    Wide tables (weather, snow, reservoirs) carry row-level `qc_flag_*` plus `qc_detail` naming the failed column and check (e.g. `snow_depth_cm:range`). `sfoe_region` ∈ {Wallis, Graubuenden, Tessin, UebrigCH}; Liechtenstein stations have none. It is a canton-based approximation of the real catchments.
 *   [ ] **Open question:** identify DE_LU price `sequence` 2 (15-min series since 2018) before using it; analyses use `sequence = 1` until then.
+*   [ ] **Data caveats for analysts:** negative snow depths are sensor noise (−1..−3 cm, treat as 0) or errors (down to −97 cm, exclude) and are flagged `range`; SFOE has not published since week 2026-09-28 (source-side, the ingestion warns when > 21 days old).
 
 ### Phase 3: Gold Layer & Modeling
 *   [ ] **Task 3.1:** Write `transformations/silver_to_gold.sql` (RQ3) utilizing Athena `CREATE TABLE AS SELECT` (CTAS) to join ENTSO-E, Weather, and Reservoir data into a weekly Star Schema fact table.

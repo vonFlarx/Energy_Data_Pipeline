@@ -1,6 +1,6 @@
 # Our Pipelines – A Guidance for Idiots 🧑‍🍳⚡
 
-*Status: 5 November 2026 · For anyone in or around the "Snow, Water and the Swiss Winter Premium" project. No technical knowledge required.*
+*Status: 5 November 2026 (updated after the cleaning step) · For anyone in or around the "Snow, Water and the Swiss Winter Premium" project. No technical knowledge required.*
 
 ---
 
@@ -58,7 +58,7 @@ The golden rule of our pantry: **we never throw anything away and never change w
 07:00  🏔️  Snow robot       → fetches the last 7 days of snow data
 08:00  🌦️  Weather robot    → fetches yesterday's weather from ~300 stations
 12:30  ⚡  Electricity robot → fetches yesterday's production and tomorrow's prices
-13:00  🧹  Cleaning robot   → turns the new electricity data into clean tables
+13:00  🧹  Cleaning robot   → turns all new deliveries into clean tables
 Thu    💧  Reservoir robot  → fetches the weekly reservoir levels
 5th    🛢️  Gas price robot  → fetches the monthly commodity prices
 ```
@@ -82,13 +82,22 @@ Nobody has to press a button. If a robot fails (for example because a website is
 - the **complete** weather and snow history of all stations,
 - reservoir and gas data come with their full history every time anyway.
 
-✅ **Built the first cleaning robot** for the electricity data. It produces three clean tables:
+✅ **Built the cleaning robot for all five sources.** Every day at 13:00 UTC it turns the new deliveries into these clean tables:
 
-| Table | What's in it | Rows |
-|---|---|---|
-| `entsoe_prices` | Electricity price per hour or quarter-hour for CH, DE, FR, IT-North | ~806,000 |
-| `entsoe_load` | Swiss electricity consumption | ~104,000 |
-| `entsoe_generation` | Swiss production per type (hydro, nuclear, solar, …) | ~609,000 |
+| Table | What's in it | Rows | Since |
+|---|---|---|---|
+| `entsoe_prices` | Electricity price per hour or quarter-hour for CH, DE, FR, IT-North | ~806,000 | 2015 |
+| `entsoe_load` | Swiss electricity consumption | ~104,000 | 2015 |
+| `entsoe_generation` | Swiss production per type (hydro, nuclear, solar, …) | ~609,000 | 2015 |
+| `meteoswiss_daily` | Temperature, rain, snow depth, sunshine, … per weather station and day | ~3.5 million | 1991 |
+| `slf_snow_daily` | Snow depth and fresh snow per mountain station and day | ~2.2 million | 1991 |
+| `sfoe_reservoirs` | How full the reservoirs are, per week and region | ~7,000 | 2000 |
+| `worldbank_commodities` | Monthly prices of gas, coal, oil and 68 other commodities | ~51,000 | 1960 |
+| `meteoswiss_stations`, `slf_stations` | Where each station is, and which **reservoir region** it belongs to | 300 + 307 | |
+
+We start the weather and snow tables in **1991** because climate scientists compare against the 1991–2020 "normal". That's how we'll say "this winter had 30% less snow than normal". Older data is still in the pantry if we ever need it.
+
+The **reservoir region** is the trick that makes everything fit together. The energy office reports reservoirs for four regions (Valais, Graubünden, Ticino, rest of Switzerland), so we put every weather and snow station into one of these four groups by its canton. Then we can compare, say, *snow in Valais* with *reservoir level in Valais*. (Six stations in Liechtenstein belong to no Swiss region and are left out of that grouping.)
 
 ✅ **Built an automatic quality check.** Suspicious values are **flagged, not deleted**. Examples: a price outside the allowed market range, or a sensor showing exactly the same number for days. The researcher decides what to do with them.
 
@@ -99,6 +108,9 @@ Nobody has to press a button. If a robot fails (for example because a website is
 - **Germany's price zone changed in October 2018.** Before, Germany and Austria shared one price zone; now Germany and Luxembourg do. We collected both, so the history has no gap.
 - **The European electricity data website is slow.** It sometimes takes 30 seconds per request and occasionally times out. Our robots wait and retry by themselves.
 - **One open question:** for Germany, the data source publishes *two* price series side by side. Until we know exactly what the second one is, the analysis should use series 1.
+- **The World Bank hides its updates behind new links.** Our gas price robot was downloading an old file that stopped in December 2024. It now looks up the current link every month, and we have prices up to October 2026.
+- **The reservoir statistics are late.** The energy office hasn't published new numbers since 28 September 2026. That isn't our mistake: our robot checks every week and now raises a warning when the data is more than 3 weeks old.
+- **Sensors make mistakes.** About 3% of weather rows have a quality flag. Most of them are snow depth sensors reporting *negative* snow, usually −1 or −2 cm (meaning "no snow"), sometimes nonsense like −97 cm. We keep these values with the flag; the analysis decides whether to treat them as zero or skip them.
 
 ---
 
@@ -106,8 +118,8 @@ Nobody has to press a button. If a robot fails (for example because a website is
 
 | Step | What it means | Status |
 |---|---|---|
-| Cleaning robots for weather, snow, reservoirs and gas prices | Same as for electricity: tidy tables with quality flags | ⏳ next |
-| Gold layer: one weekly table | Joins price, weather, snow, reservoir and gas data week by week. This is the "plated dish" the analysis eats. | 🔜 |
+| Cleaning robots for weather, snow, reservoirs and gas prices | Same as for electricity: tidy tables with quality flags | ✅ done |
+| Gold layer: one weekly table | Joins price, weather, snow, reservoir and gas data week by week, per reservoir region. This is the "plated dish" the analysis eats. | ⏳ next |
 | RQ1: winter premium model | Statistics: how much of the winter price premium is explained by water vs. gas prices? | 🔜 |
 | RQ2: reservoir forecast | Can early-winter snow and rain predict spring reservoir levels? | 🔜 |
 | Automatic deployment from GitHub | Code changes go live automatically when merged, for the whole team | 🔜 |

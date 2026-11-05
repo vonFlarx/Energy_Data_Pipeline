@@ -8,7 +8,7 @@ data.geo.admin.ch) for every station of the configured collections:
 * ogd-smn-precip  automatic precipitation stations (~140 stations)
 
 Files (semicolon-separated CSV, one per station and granularity):
-    <base>/<abbr>/<coll>_<abbr>_d_recent.csv      Jan 1 last year .. yesterday
+    <base>/<abbr>/<coll>_<abbr>_d_recent.csv      Jan 1 this year .. yesterday
     <base>/<abbr>/<coll>_<abbr>_d_historical.csv  start of record .. Dec 31 last year
 
 Stored unchanged as

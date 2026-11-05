@@ -2,14 +2,14 @@
 
 An automated AWS data lake that ingests Swiss and European electricity market data, weather, snow and reservoir data to analyze how hydrological anomalies drive the Swiss winter electricity price premium.
 
-Project context and backlog: [Project_template.md](Project_template.md) · Rules: [project_guidelines.md](project_guidelines.md)
+Project context and backlog: [Project_template.md](Project_template.md) · Rules: [project_guidelines.md](project_guidelines.md) · AI assistants start here: [HANDOVER.md](HANDOVER.md)
 
 ## 🏗️ Architecture
 
 1. **Sources:** ENTSO-E, MeteoSwiss Open Data, SLF, SFOE (BFE), World Bank Pink Sheet.
 2. **Scheduled Ingestion:** Amazon EventBridge rules trigger one Python Lambda per source.
 3. **Bronze (`raw/`):** Append-only, original format, partitioned by source, dataset and `ingest_date`.
-4. **Silver (`clean/`):** Parquet, UTC timestamps, `duration_minutes`, deduplicated, QC flags. *(in progress)*
+4. **Silver (`clean/`):** Parquet, UTC timestamps, `duration_minutes`, deduplicated, QC flags, registered in Glue.
 5. **Gold (`gold/`):** Weekly star schema joining prices, weather, snow and reservoir levels. *(planned)*
 6. **Analytics Engine:** AWS Glue Data Catalog (`swissenergy`) & Amazon Athena.
 7. **Presentation:** Python analysis (RQ1/RQ2) and Tableau on Athena.
@@ -69,7 +69,7 @@ aws lambda invoke --function-name swissenergy-entsoe-ingest --cli-binary-format 
 
 ```text
 lambdas/           one folder per source + common/ingest_utils.py (shared helpers)
-transformations/   Bronze → Silver → Gold (in progress)
+transformations/   Bronze → Silver (bronze_to_silver.py + silver_<source>.py, qc_engine.py); Gold next
 analysis/          RQ1 / RQ2 models and charts
 scripts/           deploy_lambdas.py, backfill_2015_2026.py
 docs/              architecture; archive/ holds the retired Learner Lab setup
@@ -79,8 +79,7 @@ docs/              architecture; archive/ holds the retired Learner Lab setup
 
 - [x] Ingestion for all five sources, scheduled with EventBridge
 - [x] Historical backfill (ENTSO-E 2015 →, MeteoSwiss, SLF; SFOE and World Bank are full snapshots)
-- [x] Silver layer for ENTSO-E (`entsoe_prices`, `entsoe_load`, `entsoe_generation`): UTC, `duration_minutes`, deduplication, QC flags, registered in Glue/Athena, daily at 13:00 UTC
-- [ ] Silver layer for MeteoSwiss, SLF, SFOE, World Bank
+- [x] Silver layer for all sources, daily at 13:00 UTC, queryable in Athena (database `swissenergy`): `entsoe_prices`, `entsoe_load`, `entsoe_generation`, `meteoswiss_daily`, `meteoswiss_stations`, `slf_snow_daily`, `slf_stations`, `sfoe_reservoirs`, `worldbank_commodities`; UTC, `duration_minutes`, deduplication, QC flags, stations mapped to SFOE reservoir regions
 - [ ] Gold weekly star schema
 - [ ] RQ1 winter premium OLS, RQ2 reservoir forecast
 - [ ] GitHub Actions deployment (OIDC)
