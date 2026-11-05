@@ -24,7 +24,7 @@
 ### Sources and schedules (all times UTC)
 | Source | Lambda | Schedule | Bronze prefix | History |
 | :--- | :--- | :--- | :--- | :--- |
-| ENTSO-E (day-ahead prices CH, DE_LU/DE_AT_LU, FR, IT_NORD; CH load; CH generation per type) | `swissenergy-entsoe-ingest` | daily 12:30 | `raw/entsoe/dataset=…/zone=…/` | 2015 → today, backfilled |
+| ENTSO-E (day-ahead prices CH, DE_LU/DE_AT_LU, FR, IT_NORD; CH load; CH generation per type) | `swissenergy-entsoe-ingest` | daily 15:00 | `raw/entsoe/dataset=…/zone=…/` | 2015 → today, backfilled |
 | MeteoSwiss Open Data, all SwissMetNet (`ogd-smn`, ~158) and precipitation (`ogd-smn-precip`, ~142) stations, daily values | `swissenergy-meteoswiss-ingest` | daily 08:00 | `raw/meteoswiss/collection=…/granularity=d/kind=…/` | full record, backfilled |
 | SLF IMIS daily snow (HS, HN_1D, ~200 stations) + manual study plots | `swissenergy-slf-ingest` | daily 07:00 (7-day window) | `raw/slf/dataset=…/kind=…/` | full record, backfilled |
 | SFOE reservoir levels (ogd17, weekly, 4 regions) | `swissenergy-sfoe-ingest` | weekly Thu 06:00 | `raw/sfoe/dataset=reservoir_levels/` | full snapshot each run (since 2000) |
@@ -77,7 +77,7 @@ Energy_Data_Pipeline/
 
 ### Phase 2: Silver Layer & Quality Control
 *   [x] **Task 2.1:** `transformations/qc_engine.py` (RQ4): Range, Step and Persistence checks; failed rows are kept and flagged (`qc_flag_missing`, `qc_flag_range`, `qc_flag_step`, `qc_flag_persistence`, `qc_flag_any`).
-*   [x] **Task 2.2:** Silver for all sources. Lambda `swissenergy-bronze-to-silver` (daily 13:00 UTC, incremental; `{"mode":"rebuild","sources":[...]}` reprocesses Bronze). Entry point `transformations/bronze_to_silver.py`, one module per source (`silver_<source>.py`), shared I/O and merge logic in `silver_common.py`. All tables are Parquet in `clean/<table>/`, registered in Glue database `swissenergy`, latest ingestion wins on duplicate keys, rows are flagged, never dropped:
+*   [x] **Task 2.2:** Silver for all sources. Lambda `swissenergy-bronze-to-silver` (daily 15:30 UTC, incremental; `{"mode":"rebuild","sources":[...]}` reprocesses Bronze). Entry point `transformations/bronze_to_silver.py`, one module per source (`silver_<source>.py`), shared I/O and merge logic in `silver_common.py`. All tables are Parquet in `clean/<table>/`, registered in Glue database `swissenergy`, latest ingestion wins on duplicate keys, rows are flagged, never dropped:
 
     | Table | Grain | Rows (2026-11-05) | Notes |
     | :--- | :--- | ---: | :--- |

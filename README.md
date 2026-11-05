@@ -20,7 +20,7 @@ All resources live in account `353400075932`, region `us-east-1`, bucket `swisse
 
 | Source | Content | Access | Format | Schedule (UTC) | History |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **ENTSO-E Transparency** | Day-ahead prices CH, DE_LU (DE_AT_LU before Oct 2018), FR, IT_NORD; CH total load; CH generation per production type | Security token | XML | Daily 12:30 | 2015 → today |
+| **ENTSO-E Transparency** | Day-ahead prices CH, DE_LU (DE_AT_LU before Oct 2018), FR, IT_NORD; CH total load; CH generation per production type | Security token | XML | Daily 15:00 | 2015 → today |
 | **MeteoSwiss Open Data** | Daily values of all ~158 SwissMetNet and ~142 precipitation stations (temperature, precipitation, snow depth, radiation, …) | Open, no key | CSV (`;`) | Daily 08:00 | Full station record |
 | **SLF** | IMIS daily snow depth & new snow (~200 stations), manual study plots | Open, no key | JSON (API) / CSV (history) | Daily 07:00, 7-day window | Full record (1990s →) |
 | **SFOE / BFE** | Reservoir storage per region (VS, GR, TI, rest of CH), weekly | Open, no key | CSV | Weekly, Thu 06:00 | 2000 → today |
@@ -79,7 +79,7 @@ docs/              architecture; archive/ holds the retired Learner Lab setup
 
 - [x] Ingestion for all five sources, scheduled with EventBridge
 - [x] Historical backfill (ENTSO-E 2015 →, MeteoSwiss, SLF; SFOE and World Bank are full snapshots)
-- [x] Silver layer for all sources, daily at 13:00 UTC, queryable in Athena (database `swissenergy`): `entsoe_prices`, `entsoe_load`, `entsoe_generation`, `meteoswiss_daily`, `meteoswiss_stations`, `slf_snow_daily`, `slf_stations`, `sfoe_reservoirs`, `worldbank_commodities`; UTC, `duration_minutes`, deduplication, QC flags, stations mapped to SFOE reservoir regions
+- [x] Silver layer for all sources, daily at 15:30 UTC, queryable in Athena (database `swissenergy`): `entsoe_prices`, `entsoe_load`, `entsoe_generation`, `meteoswiss_daily`, `meteoswiss_stations`, `slf_snow_daily`, `slf_stations`, `sfoe_reservoirs`, `worldbank_commodities`; UTC, `duration_minutes`, deduplication, QC flags, stations mapped to SFOE reservoir regions
 - [ ] Gold weekly star schema
 - [ ] RQ1 winter premium OLS, RQ2 reservoir forecast
 - [ ] GitHub Actions deployment (OIDC)

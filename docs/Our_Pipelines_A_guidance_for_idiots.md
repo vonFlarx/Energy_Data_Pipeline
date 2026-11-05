@@ -40,13 +40,13 @@ The golden rule of our pantry: **we never throw anything away and never change w
 
 | # | Source | What it tells us | Why we need it | How often our robot fetches it | History we have |
 |---|---|---|---|---|---|
-| 1 | **ENTSO-E** (European grid operators) | Electricity **prices** for Switzerland, Germany, France and Northern Italy; Swiss **electricity use**; Swiss **power production** by type (hydro, nuclear, solar, …) | Prices are what we want to explain. The neighbours show whether Switzerland is "more expensive than usual". | Every day, 12:30 UTC* | 2015 → today |
+| 1 | **ENTSO-E** (European grid operators) | Electricity **prices** for Switzerland, Germany, France and Northern Italy; Swiss **electricity use**; Swiss **power production** by type (hydro, nuclear, solar, …) | Prices are what we want to explain. The neighbours show whether Switzerland is "more expensive than usual". | Every day, 15:00 UTC* | 2015 → today |
 | 2 | **MeteoSwiss** (federal weather office) | Daily temperature, rain, snow depth, sunshine from **~300 weather stations** all over Switzerland | Rain and snow fill the reservoirs; cold drives demand. | Every day, 08:00 UTC | Since each station started measuring (some 100+ years) |
 | 3 | **SLF** (Swiss snow and avalanche institute) | Daily **snow depth** and fresh snow from **~300 mountain stations** | Snow in the Alps is "stored water" that melts into the reservoirs in spring. | Every day, 07:00 UTC | Since the 1990s |
 | 4 | **SFOE / BFE** (federal energy office) | How full the Swiss **reservoirs** are, every week, for Valais, Graubünden, Ticino and the rest of Switzerland | Full reservoirs = cheap winter power, empty ones = expensive. This is the heart of our question. | Every Thursday | 2000 → today |
 | 5 | **World Bank "Pink Sheet"** | Monthly world prices for **gas, coal** and other commodities | Gas prices drive European electricity prices. We must "subtract" that effect to see the effect of water. | 5th of every month | 1960 → today |
 
-\*UTC is world time. Swiss winter time is UTC + 1 hour, summer time UTC + 2 hours. So 12:30 UTC is 13:30 in Swiss winter.
+\*UTC is world time. Swiss winter time is UTC + 1 hour, summer time UTC + 2 hours. So 15:00 UTC is 16:00 in Swiss winter.
 
 **Why we took *all* stations instead of a few regions:** it costs almost nothing extra (see section 7), the data providers can easily handle it, and we don't have to guess today which regions will matter. Later we'll group the stations into the same four regions the reservoir data uses.
 
@@ -57,8 +57,8 @@ The golden rule of our pantry: **we never throw anything away and never change w
 ```
 07:00  🏔️  Snow robot       → fetches the last 7 days of snow data
 08:00  🌦️  Weather robot    → fetches yesterday's weather from ~300 stations
-12:30  ⚡  Electricity robot → fetches yesterday's production and tomorrow's prices
-13:00  🧹  Cleaning robot   → turns all new deliveries into clean tables
+15:00  ⚡  Electricity robot → fetches yesterday's production and tomorrow's prices
+15:30  🧹  Cleaning robot   → turns all new deliveries into clean tables
 Thu    💧  Reservoir robot  → fetches the weekly reservoir levels
 5th    🛢️  Gas price robot  → fetches the monthly commodity prices
 ```
@@ -82,7 +82,7 @@ Nobody has to press a button. If a robot fails (for example because a website is
 - the **complete** weather and snow history of all stations,
 - reservoir and gas data come with their full history every time anyway.
 
-✅ **Built the cleaning robot for all five sources.** Every day at 13:00 UTC it turns the new deliveries into these clean tables:
+✅ **Built the cleaning robot for all five sources.** Every day at 15:30 UTC it turns the new deliveries into these clean tables:
 
 | Table | What's in it | Rows | Since |
 |---|---|---|---|

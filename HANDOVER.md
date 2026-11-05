@@ -34,10 +34,10 @@ Ingestion and Silver are done, deployed, scheduled and backfilled. **Next: Gold 
 |---|---|---|---|
 | `swissenergy-slf-ingest` | `lambdas/slf/` | daily 07:00 `swissenergy-slf-schedule` | `raw/slf/` |
 | `swissenergy-meteoswiss-ingest` | `lambdas/meteoswiss/` | daily 08:00; **Jan 15 09:00** `{"kind":"historical"}` | `raw/meteoswiss/` |
-| `swissenergy-entsoe-ingest` | `lambdas/entsoe/` | daily 12:30 | `raw/entsoe/` |
+| `swissenergy-entsoe-ingest` | `lambdas/entsoe/` | daily 15:00 | `raw/entsoe/` |
 | `swissenergy-sfoe-ingest` | `lambdas/sfoe/` | Thu 06:00 | `raw/sfoe/` |
 | `swissenergy-worldbank-ingest` | `lambdas/worldbank/` | 5th of month 06:00 | `raw/worldbank/` |
-| `swissenergy-bronze-to-silver` | `transformations/` (handler `bronze_to_silver.lambda_handler`) | daily 13:00 (incremental); **Jan 15 10:00** `{"mode":"rebuild","sources":["meteoswiss"]}` | `clean/` + Glue tables |
+| `swissenergy-bronze-to-silver` | `transformations/` (handler `bronze_to_silver.lambda_handler`) | daily 15:30 (incremental); **Jan 15 10:00** `{"mode":"rebuild","sources":["meteoswiss"]}` | `clean/` + Glue tables |
 
 All ingestion Lambdas bundle `lambdas/common/ingest_utils.py` (HTTP with retries incl. HTTP 599, `secret=` masking, append-only `put_raw`, `finish()` raises if any item failed → CloudWatch error + EventBridge retry).
 

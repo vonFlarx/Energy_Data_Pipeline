@@ -54,7 +54,7 @@ def ingest(src: str, **cfg) -> dict:
 FUNCTIONS = {
     # The ENTSO-E API often takes 20-30 s per request, so allow the 15 min maximum.
     "entsoe": ingest("entsoe", timeout=900, memory=512, secrets=["ENTSOE_TOKEN"],
-                     schedule="cron(30 12 * * ? *)",   # daily, after day-ahead auction
+                     schedule="cron(0 15 * * ? *)",    # daily, after all day-ahead results (CH, IT publish later than DE/FR)
                      description="ENTSO-E prices, load, generation -> raw/entsoe"),
     "meteoswiss": ingest("meteoswiss", timeout=600, memory=512, env={"WORKERS": "8"},
                          schedule="cron(0 8 * * ? *)",  # daily, after MeteoSwiss daily values
@@ -76,7 +76,7 @@ FUNCTIONS = {
                "handler": "bronze_to_silver.lambda_handler", "role": TRANSFORM_ROLE,
                "layers": [PANDAS_LAYER], "timeout": 900, "memory": 3008,  # account maximum
                "env": {"GLUE_DATABASE": GLUE_DATABASE},
-               "schedule": "cron(0 13 * * ? *)",       # daily, after all ingestion runs
+               "schedule": "cron(30 15 * * ? *)",      # daily, after all ingestion runs
                # after the yearly MeteoSwiss historical fetch (Jan 15, 09:00)
                "extra_schedules": {"meteoswiss-rebuild-yearly": (
                    "cron(0 10 15 1 ? *)", {"mode": "rebuild", "sources": ["meteoswiss"]})},
