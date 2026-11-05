@@ -1,43 +1,86 @@
-# Swiss Energy Data Pipeline ⚡🇨🇭
+# Snow, Water and the Swiss Winter Premium ⚡🇨🇭
 
-An automated AWS-based data pipeline for ingesting, transforming, and analyzing Swiss energy generation, weather conditions, and day-ahead electricity prices. 
+An automated AWS data lake that ingests Swiss and European electricity market data, weather, snow and reservoir data to analyze how hydrological anomalies drive the Swiss winter electricity price premium.
+
+Project context and backlog: [Project_template.md](Project_template.md) · Rules: [project_guidelines.md](project_guidelines.md)
 
 ## 🏗️ Architecture
 
-1. **Sources:** API/Static data extraction (ENTSO-E, Open-Meteo, SFOE).
-2. **Scheduled Ingestion:** AWS EventBridge triggering AWS Lambda functions (Python).
-3. **Data Lake (Raw):** AWS S3 bucket partitioned by `dt=YYYY-MM-DD`. Data stored in original XML/JSON.
-4. **Processing:** Raw to clean Parquet conversion, UTC timestamp alignment.
-5. **Curated Layer:** Joined price, weather, and generation data.
-6. **Analytics Engine:** AWS Glue Data Catalog & Amazon Athena.
-7. **Presentation:** PostgreSQL Star Schema & Tableau / Python Dashboards.
+1. **Sources:** ENTSO-E, MeteoSwiss Open Data, SLF, SFOE (BFE), World Bank Pink Sheet.
+2. **Scheduled Ingestion:** Amazon EventBridge rules trigger one Python Lambda per source.
+3. **Bronze (`raw/`):** Append-only, original format, partitioned by source, dataset and `ingest_date`.
+4. **Silver (`clean/`):** Parquet, UTC timestamps, `duration_minutes`, deduplicated, QC flags. *(in progress)*
+5. **Gold (`gold/`):** Weekly star schema joining prices, weather, snow and reservoir levels. *(planned)*
+6. **Analytics Engine:** AWS Glue Data Catalog (`swissenergy`) & Amazon Athena.
+7. **Presentation:** Python analysis (RQ1/RQ2) and Tableau on Athena.
 
-*Note: For the architecture slide, built components are marked in colour, planned parts in grey.*
+All resources live in account `353400075932`, region `us-east-1`, bucket `swissenergy-dl-353400075932`.
 
 ## 📊 Data Sources
 
-| Source | Type | Access | Limits & Format | Trigger Schedule |
-| :--- | :--- | :--- | :--- | :--- |
-| **ENTSO-E Transparency** | Dynamic | Security Token (API) | 400 req/min, XML | Daily (post-auction) + historical backfill |
-| **Open-Meteo** | Dynamic | Free Tier (No Key) | API Limits apply, JSON | Daily forecast + historical backfill |
-| **SFOE** | Static | Direct Download | CSV / Excel | One-off S3 upload |
+| Source | Content | Access | Format | Schedule (UTC) | History |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ENTSO-E Transparency** | Day-ahead prices CH, DE_LU (DE_AT_LU before Oct 2018), FR, IT_NORD; CH total load; CH generation per production type | Security token | XML | Daily 12:30 | 2015 → today |
+| **MeteoSwiss Open Data** | Daily values of all ~158 SwissMetNet and ~142 precipitation stations (temperature, precipitation, snow depth, radiation, …) | Open, no key | CSV (`;`) | Daily 08:00 | Full station record |
+| **SLF** | IMIS daily snow depth & new snow (~200 stations), manual study plots | Open, no key | JSON (API) / CSV (history) | Daily 07:00, 7-day window | Full record (1990s →) |
+| **SFOE / BFE** | Reservoir storage per region (VS, GR, TI, rest of CH), weekly | Open, no key | CSV | Weekly, Thu 06:00 | 2000 → today |
+| **World Bank Pink Sheet** | Monthly commodity prices (gas TTF / Henry Hub, coal) | Open, no key | XLSX | Monthly, 5th 06:00 | 1960 → today |
 
-*Note: German prices are included via the ENTSO-E API.*
+Attribution: "Source: MeteoSwiss"; SLF IMIS data DOI [10.16904/envidat.406](https://doi.org/10.16904/envidat.406).
 
-## 🎯 Mid-Term Deliverables (Oct 29)
+## 🚀 Getting Started
 
-- [ ] **Request ENTSO-E API Token:** (Required immediately; manual email approval).
-- [ ] **S3 Bucket Structure:** Prefixes `raw/entsoe/`, `raw/openmeteo/`, `raw/sfoe/` partitioned by date.
-- [ ] **ENTSO-E Ingestion:** Python/Lambda script capturing CH/DE prices and CH generation (with historical backfill).
-- [ ] **Open-Meteo Ingestion:** Capturing 3–5 Swiss locations (e.g., Valais, Lucerne Plateau, Jura).
-- [ ] **Static SFOE Data:** CSV uploaded to S3.
-- [ ] **Scheduled Run:** EventBridge or Cron logs showing automated, successful runs.
-- [ ] **Glue Crawler & Athena:** Tables registered in Data Catalog with at least one successful Athena query (e.g., avg CH price by hour).
-- [ ] **First Visual:** CH day-ahead price vs. solar radiation (Python/Tableau) for one month.
-- [ ] **Data Profile:** Documentation of rows per source, time resolution, and % of missing data.
+**1. AWS login (once per session)**
+```powershell
+aws configure sso      # first time only: session "hslu", start URL https://hslu.awsapps.com/start,
+                       # SSO region us-east-1, account DLDW_202616, profile name "default"
+aws sso login          # every time the session has expired
+aws sts get-caller-identity
+```
 
-## 🚀 Future Roadmap & Nice-to-Haves
+**2. Local environment**
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+Create `.env` (git-ignored) with your ENTSO-E token:
+```
+ENTSOE_TOKEN=...
+```
 
-- Raw-to-clean Parquet transformation job for at least one source.
-- Draft Star Schema (Hourly facts, dimensions: date, time, source type, location, weather).
-- **15-Minute Resolution Switch (Nov 3):** Update pipeline logic to capture the market shift to 15-minute intervals.
+**3. Deploy / update all Lambdas and schedules**
+```powershell
+.venv\Scripts\python scripts\deploy_lambdas.py            # all
+.venv\Scripts\python scripts\deploy_lambdas.py entsoe     # one function
+```
+
+**4. Historical backfill (one-off, safe to re-run)**
+```powershell
+.venv\Scripts\python scripts\backfill_2015_2026.py                # all sources
+.venv\Scripts\python scripts\backfill_2015_2026.py entsoe --from 2024
+```
+
+**5. Run one ingestion manually**
+```powershell
+aws lambda invoke --function-name swissenergy-entsoe-ingest --cli-binary-format raw-in-base64-out --payload '{\"start\":\"2026-11-01\",\"end\":\"2026-11-03\"}' out.json
+```
+
+## 🗂️ Repository
+
+```text
+lambdas/           one folder per source + common/ingest_utils.py (shared helpers)
+transformations/   Bronze → Silver → Gold (in progress)
+analysis/          RQ1 / RQ2 models and charts
+scripts/           deploy_lambdas.py, backfill_2015_2026.py
+docs/              architecture; archive/ holds the retired Learner Lab setup
+```
+
+## 🎯 Status
+
+- [x] Ingestion for all five sources, scheduled with EventBridge
+- [x] Historical backfill (ENTSO-E 2015 →, MeteoSwiss, SLF; SFOE and World Bank are full snapshots)
+- [x] Silver layer for ENTSO-E (`entsoe_prices`, `entsoe_load`, `entsoe_generation`): UTC, `duration_minutes`, deduplication, QC flags, registered in Glue/Athena, daily at 13:00 UTC
+- [ ] Silver layer for MeteoSwiss, SLF, SFOE, World Bank
+- [ ] Gold weekly star schema
+- [ ] RQ1 winter premium OLS, RQ2 reservoir forecast
+- [ ] GitHub Actions deployment (OIDC)

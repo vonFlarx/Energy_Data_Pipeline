@@ -1,0 +1,1 @@
+# No third-party dependencies: standard library + boto3 (provided by the Lambda runtime).
