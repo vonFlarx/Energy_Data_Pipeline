@@ -1,0 +1,5 @@
+# Provided at runtime by the AWS-managed Lambda layer AWSSDKPandas-Python312 (see scripts/deploy_lambdas.py).
+# Pinned here for local runs/tests with matching versions.
+awswrangler>=3.9
+pandas>=2.2
+pyarrow>=17
