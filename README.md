@@ -81,5 +81,7 @@ docs/              architecture; archive/ holds the retired Learner Lab setup
 - [x] Historical backfill (ENTSO-E 2015 →, MeteoSwiss, SLF; SFOE and World Bank are full snapshots)
 - [x] Silver layer for all sources, daily at 15:30 UTC, queryable in Athena (database `swissenergy`): `entsoe_prices`, `entsoe_load`, `entsoe_generation`, `meteoswiss_daily`, `meteoswiss_stations`, `slf_snow_daily`, `slf_stations`, `sfoe_reservoirs`, `worldbank_commodities`; UTC, `duration_minutes`, deduplication, QC flags, stations mapped to SFOE reservoir regions
 - [x] Gold weekly star schema: `gold_dim_week`, `gold_market_weekly`, `gold_hydro_weekly`, rebuilt by Lambda `swissenergy-silver-to-gold` after every Silver run (locally: `python scripts\build_gold.py`)
-- [ ] RQ1 winter premium OLS, RQ2 reservoir forecast
+- [x] Athena views on Gold: `v_weekly_wide` (RQ1), `v_hydro_regional_wide`, `v_rq2_reservoir`
+- [x] RQ1 winter premium OLS, first version (`python analysis\rq1_winter_premium_ols.py`, results in `analysis/output/`)
+- [ ] RQ2 reservoir forecast
 - [ ] GitHub Actions deployment (OIDC)

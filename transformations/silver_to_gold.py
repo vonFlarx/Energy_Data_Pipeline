@@ -1,9 +1,10 @@
 """Silver -> Gold transformation Lambda (Task 3.1, RQ3).
 
 Rebuilds all Gold tables by running silver_to_gold.sql statement by
-statement in Athena (CTAS), then runs the verification checks. The SQL file
-is the source of truth for the tables and their rules; this module only
-executes it.
+statement in Athena (CTAS), then (re)creates the views of
+athena_schema_setup.sql and runs the verification checks. The SQL files are
+the source of truth for tables, views and their rules; this module only
+executes them.
 
 Triggered by swissenergy-bronze-to-silver after every run that wrote Silver
 rows (asynchronous invoke, so failed runs are retried by Lambda). Locally:
@@ -36,7 +37,9 @@ LOG.setLevel(logging.INFO)
 BUCKET = os.environ.get("BUCKET", "swissenergy-dl-353400075932")
 DATABASE = os.environ.get("GLUE_DATABASE", "swissenergy")
 REGION = os.environ.get("AWS_REGION", "us-east-1")
-SQL_FILE = Path(__file__).with_name("silver_to_gold.sql")
+# executed in this order: Gold tables first, then the views on top of them
+SQL_FILES = [Path(__file__).with_name("silver_to_gold.sql"),
+             Path(__file__).with_name("athena_schema_setup.sql")]
 RESULTS = f"s3://{BUCKET}/athena-results/"
 GOLD_PREFIX = "gold/"
 
@@ -60,6 +63,20 @@ CHECKS = {
         "JOIN swissenergy.gold_dim_week w ON w.week_start = m.week_start "
         "WHERE w.is_complete AND m.week_start >= DATE '2015-01-05' "
         "AND coalesce(m.ch_price_hours, 0) <> 168", "zero"),
+    # views: also fail loudly if a view is stale or broken
+    "v_weekly_wide rows minus complete Gold weeks since 2015": (
+        "SELECT (SELECT count(*) FROM swissenergy.v_weekly_wide) - "
+        "(SELECT count(*) FROM swissenergy.gold_dim_week "
+        "WHERE is_complete AND week_start >= DATE '2015-01-05')", "zero"),
+    "duplicate weeks in v_weekly_wide": (
+        "SELECT count(*) FROM (SELECT week_start FROM swissenergy.v_weekly_wide "
+        "GROUP BY 1 HAVING count(*) > 1)", "zero"),
+    "v_hydro_regional_wide rows minus gold_dim_week rows": (
+        "SELECT (SELECT count(*) FROM swissenergy.v_hydro_regional_wide) - "
+        "(SELECT count(*) FROM swissenergy.gold_dim_week)", "zero"),
+    "v_rq2_reservoir rows minus gold_hydro_weekly rows": (
+        "SELECT (SELECT count(*) FROM swissenergy.v_rq2_reservoir) - "
+        "(SELECT count(*) FROM swissenergy.gold_hydro_weekly)", "zero"),
     "row counts": (
         "SELECT 'dim_week', count(*), CAST(min(week_start) AS varchar), CAST(max(week_start) AS varchar) "
         "FROM swissenergy.gold_dim_week UNION ALL "
@@ -121,7 +138,7 @@ def empty_location(sql: str) -> int:
 
 
 def build() -> int:
-    stmts = statements(SQL_FILE.read_text(encoding="utf-8"))
+    stmts = [s for f in SQL_FILES for s in statements(f.read_text(encoding="utf-8"))]
     for sql in stmts:
         LOG.info("> %s", " ".join(sql.split())[:90])
         if sql.upper().startswith("CREATE TABLE"):
