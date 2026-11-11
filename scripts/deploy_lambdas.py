@@ -7,7 +7,8 @@ Idempotent: run it after every code change. It
      for the ``swissenergy`` database
 2. zips each function's code folder (+ shared modules) and creates or updates
    the function,
-3. ensures one EventBridge rule per function (UTC cron) targeting it.
+3. ensures one EventBridge rule per scheduled function (UTC cron) targeting
+   it. The Gold Lambda has no schedule: the Silver Lambda invokes it.
 
 Credentials come from the default boto3 chain: locally the SSO profile
 (``aws sso login``), in CI environment variables. Secrets (ENTSOE_TOKEN) are
@@ -42,6 +43,7 @@ PANDAS_LAYER = f"arn:aws:lambda:{REGION}:336392948345:layer:AWSSDKPandas-Python3
 
 INGEST_ROLE = "swissenergy-lambda-role"
 TRANSFORM_ROLE = "swissenergy-transform-role"
+GOLD_FUNCTION = "swissenergy-silver-to-gold"
 
 
 def ingest(src: str, **cfg) -> dict:
@@ -75,12 +77,18 @@ FUNCTIONS = {
     "silver": {"name": "swissenergy-bronze-to-silver", "dirs": ["transformations"],
                "handler": "bronze_to_silver.lambda_handler", "role": TRANSFORM_ROLE,
                "layers": [PANDAS_LAYER], "timeout": 900, "memory": 3008,  # account maximum
-               "env": {"GLUE_DATABASE": GLUE_DATABASE},
+               "env": {"GLUE_DATABASE": GLUE_DATABASE, "GOLD_FUNCTION": GOLD_FUNCTION},
                "schedule": "cron(30 15 * * ? *)",      # daily, after all ingestion runs
                # after the yearly MeteoSwiss historical fetch (Jan 15, 09:00)
                "extra_schedules": {"meteoswiss-rebuild-yearly": (
                    "cron(0 10 15 1 ? *)", {"mode": "rebuild", "sources": ["meteoswiss"]})},
                "description": "Bronze -> Silver (all sources): Parquet in clean/, Glue tables"},
+    # No schedule: invoked by the Silver Lambda after every run that wrote rows.
+    # Plain boto3 (Athena CTAS does the work), so no pandas layer; ships the SQL file.
+    "gold": {"name": GOLD_FUNCTION, "dirs": ["transformations"], "include": ["*.py", "*.sql"],
+             "handler": "silver_to_gold.lambda_handler", "role": TRANSFORM_ROLE,
+             "timeout": 600, "memory": 256, "env": {"GLUE_DATABASE": GLUE_DATABASE},
+             "description": "Silver -> Gold weekly tables (Athena CTAS into gold/) + checks"},
 }
 
 TRUST = {"Version": "2012-10-17", "Statement": [{
@@ -104,10 +112,29 @@ GLUE_STATEMENT = {
     "Resource": [f"arn:aws:glue:{REGION}:{ACCOUNT}:catalog",
                  f"arn:aws:glue:{REGION}:{ACCOUNT}:database/{GLUE_DATABASE}",
                  f"arn:aws:glue:{REGION}:{ACCOUNT}:table/{GLUE_DATABASE}/*"]}
+# Gold: Athena runs the CTAS with the caller's permissions (Glue + S3 above),
+# DROP TABLE needs DeleteTable (Gold tables only), Silver invokes the Gold Lambda.
+GOLD_STATEMENTS = [
+    {"Effect": "Allow",
+     "Action": ["athena:StartQueryExecution", "athena:GetQueryExecution",
+                "athena:GetQueryResults", "athena:StopQueryExecution", "athena:GetWorkGroup"],
+     "Resource": f"arn:aws:athena:{REGION}:{ACCOUNT}:workgroup/primary"},
+    {"Effect": "Allow", "Action": ["glue:DeleteTable"],
+     "Resource": [f"arn:aws:glue:{REGION}:{ACCOUNT}:catalog",
+                  f"arn:aws:glue:{REGION}:{ACCOUNT}:database/{GLUE_DATABASE}",
+                  f"arn:aws:glue:{REGION}:{ACCOUNT}:table/{GLUE_DATABASE}/gold_*"]},
+    {"Effect": "Allow",
+     "Action": ["s3:GetBucketLocation", "s3:ListBucketMultipartUploads"],
+     "Resource": f"arn:aws:s3:::{BUCKET}"},
+    {"Effect": "Allow", "Action": ["s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+     "Resource": f"arn:aws:s3:::{BUCKET}/*"},
+    {"Effect": "Allow", "Action": ["lambda:InvokeFunction"],
+     "Resource": f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:{GOLD_FUNCTION}"},
+]
 ROLES = {
     INGEST_ROLE: ("Execution role for SwissEnergy ingestion Lambdas", BASE_STATEMENTS),
     TRANSFORM_ROLE: ("Execution role for SwissEnergy transformation Lambdas",
-                     [*BASE_STATEMENTS, GLUE_STATEMENT]),
+                     [*BASE_STATEMENTS, GLUE_STATEMENT, *GOLD_STATEMENTS]),
 }
 
 
@@ -143,8 +170,9 @@ def build_zip(cfg: dict) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for folder in cfg["dirs"]:
-            for path in sorted((ROOT / folder).glob("*.py")):
-                zf.write(path, path.name)
+            for pattern in cfg.get("include", ["*.py"]):
+                for path in sorted((ROOT / folder).glob(pattern)):
+                    zf.write(path, path.name)
     return buf.getvalue()
 
 
@@ -182,7 +210,10 @@ def ensure_function(lam, cfg: dict, role_arn: str) -> str:
 
 
 def ensure_schedule(events, lam, key: str, cfg: dict, fn_arn: str) -> None:
-    """The main schedule plus optional extra ones that pass a fixed event."""
+    """The main schedule plus optional extra ones that pass a fixed event.
+    Functions without a schedule (triggered by another Lambda) are skipped."""
+    if "schedule" not in cfg:
+        return
     schedules = {"schedule": (cfg["schedule"], None), **cfg.get("extra_schedules", {})}
     for suffix, (expression, payload) in schedules.items():
         rule = f"swissenergy-{key}-{suffix}"

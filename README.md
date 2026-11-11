@@ -10,7 +10,7 @@ Project context and backlog: [Project_template.md](Project_template.md) · Rules
 2. **Scheduled Ingestion:** Amazon EventBridge rules trigger one Python Lambda per source.
 3. **Bronze (`raw/`):** Append-only, original format, partitioned by source, dataset and `ingest_date`.
 4. **Silver (`clean/`):** Parquet, UTC timestamps, `duration_minutes`, deduplicated, QC flags, registered in Glue.
-5. **Gold (`gold/`):** Weekly star schema joining prices, weather, snow and reservoir levels. *(planned)*
+5. **Gold (`gold/`):** Weekly star schema joining prices, weather, snow and reservoir levels (Athena CTAS, refreshed after every Silver run).
 6. **Analytics Engine:** AWS Glue Data Catalog (`swissenergy`) & Amazon Athena.
 7. **Presentation:** Python analysis (RQ1/RQ2) and Tableau on Athena.
 
@@ -80,6 +80,6 @@ docs/              architecture; archive/ holds the retired Learner Lab setup
 - [x] Ingestion for all five sources, scheduled with EventBridge
 - [x] Historical backfill (ENTSO-E 2015 →, MeteoSwiss, SLF; SFOE and World Bank are full snapshots)
 - [x] Silver layer for all sources, daily at 15:30 UTC, queryable in Athena (database `swissenergy`): `entsoe_prices`, `entsoe_load`, `entsoe_generation`, `meteoswiss_daily`, `meteoswiss_stations`, `slf_snow_daily`, `slf_stations`, `sfoe_reservoirs`, `worldbank_commodities`; UTC, `duration_minutes`, deduplication, QC flags, stations mapped to SFOE reservoir regions
-- [x] Gold weekly star schema: `gold_dim_week`, `gold_market_weekly`, `gold_hydro_weekly` (`python scripts\build_gold.py`; not scheduled yet)
+- [x] Gold weekly star schema: `gold_dim_week`, `gold_market_weekly`, `gold_hydro_weekly`, rebuilt by Lambda `swissenergy-silver-to-gold` after every Silver run (locally: `python scripts\build_gold.py`)
 - [ ] RQ1 winter premium OLS, RQ2 reservoir forecast
 - [ ] GitHub Actions deployment (OIDC)

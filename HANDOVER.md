@@ -11,7 +11,7 @@ Research question: how much of the Swiss winter electricity price premium is exp
 hydrology (snow, precipitation, reservoir levels) versus fuel prices (gas)? We built an AWS
 medallion data lake: **Bronze (`raw/`) → Silver (`clean/`) → Gold (`gold/`)**.
 Ingestion and Silver are done, deployed, scheduled and backfilled. Gold weekly tables are built
-(manually, not scheduled yet). **Next: Athena views, then RQ1/RQ2 models.**
+and refresh automatically after every Silver run. **Next: Athena views, then RQ1/RQ2 models.**
 
 ## 2. Environment facts (do not guess these)
 | Item | Value |
@@ -39,6 +39,7 @@ Ingestion and Silver are done, deployed, scheduled and backfilled. Gold weekly t
 | `swissenergy-sfoe-ingest` | `lambdas/sfoe/` | Thu 06:00 | `raw/sfoe/` |
 | `swissenergy-worldbank-ingest` | `lambdas/worldbank/` | 5th of month 06:00 | `raw/worldbank/` |
 | `swissenergy-bronze-to-silver` | `transformations/` (handler `bronze_to_silver.lambda_handler`) | daily 15:30 (incremental); **Jan 15 10:00** `{"mode":"rebuild","sources":["meteoswiss"]}` | `clean/` + Glue tables |
+| `swissenergy-silver-to-gold` | `transformations/` (handler `silver_to_gold.lambda_handler`, ships `silver_to_gold.sql`) | none: invoked async by Silver after every run that wrote rows (skip with `{"gold": false}`) | `gold/` + Glue tables |
 
 All ingestion Lambdas bundle `lambdas/common/ingest_utils.py` (HTTP with retries incl. HTTP 599, `secret=` masking, append-only `put_raw`, `finish()` raises if any item failed → CloudWatch error + EventBridge retry).
 
@@ -74,10 +75,13 @@ like `snow_depth_cm:range;temp_mean_c:step` on wide tables). Timestamps are stor
 `sfoe_region` = canton mapping (VS→Wallis, GR→Graubuenden, TI→Tessin, other CH cantons→UebrigCH, Liechtenstein→NULL). It approximates catchments by canton borders.
 
 ### Gold (Parquet in `gold/<table>/`, Glue db `swissenergy`, built by Athena CTAS)
-Source of truth `transformations/silver_to_gold.sql` (header documents every rule); run with
-`scripts/build_gold.py` (empties `gold/<table>/`, runs the statements in order, runs checks).
-Not scheduled yet: rebuild manually after Silver changes. Key of every table: `week_start`
-(ISO week, UTC, Monday).
+Source of truth `transformations/silver_to_gold.sql` (header documents every rule), executed by
+`transformations/silver_to_gold.py` (empties `gold/<table>/`, runs the statements in order, runs
+checks, raises if a check fails). Full rebuild ~40 s. Runs automatically after every Silver run
+that wrote rows (in practice daily, because SFOE/World Bank are rewritten on every run); locally
+`scripts/build_gold.py [--check-only]`. Key of every table: `week_start` (ISO week, UTC, Monday).
+No reserved concurrency (account limit is 10 in total): two overlapping builds can fail, the async
+retry then rebuilds cleanly.
 
 | Table | Grain | Contents |
 |---|---|---|
@@ -104,7 +108,8 @@ transformations/qc_engine.py        QCRule, apply_qc (one value col), apply_qc_m
 scripts/deploy_lambdas.py           idempotent: roles, zips, functions, schedules (FUNCTIONS dict is the source of truth)
 scripts/backfill_2015_2026.py       invokes ingestion Lambdas with historical events (ENTSO-E yearly windows, monthly retry)
 transformations/silver_to_gold.sql  Gold CTAS statements (dim_week, market_weekly, hydro_weekly)
-scripts/build_gold.py               runs silver_to_gold.sql in Athena + verification checks (--check-only)
+transformations/silver_to_gold.py   Gold Lambda: runs the SQL in Athena + verification checks
+scripts/build_gold.py               same code locally (--check-only)
 docs/archive/                       retired Learner Lab material (do not follow its LabRole instructions)
 ```
 
@@ -135,7 +140,7 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 11. Data quality: negative snow depth (−1..−3 cm noise → treat as 0; down to −97 cm errors → exclude) is flagged `range`; ~3 % of MeteoSwiss rows flagged overall; Swiss gas generation flat for days → persistence flags (real, not errors).
 
 ## 8. Next tasks (in order)
-1. ~~Gold weekly tables (Task 3.1)~~ built 2026-11-11 (see §4 Gold). Open: schedule the rebuild (Lambda step after Silver, or own schedule via `deploy_lambdas.py`).
+1. ~~Gold weekly tables (Task 3.1)~~ built and auto-refreshed after Silver since 2026-11-11 (see §3, §4 Gold).
 2. `transformations/athena_schema_setup.sql`: views, e.g. a wide RQ1 view (`gold_market_weekly` + TotalCH/regional columns of `gold_hydro_weekly` via `gold_dim_week`), wide regional weather.
 3. RQ1 `analysis/rq1_winter_premium_ols.py`: OLS with White/Newey-West SE, 2022 dummy, gas controls.
 4. RQ2 `analysis/rq2_reservoir_forecast.py`: lagged regression, train 2015–2023, test 2024–2026 (team discussed 2020+ for scope; pre-2020 data is available and recommended for RQ2).
