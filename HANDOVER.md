@@ -1,7 +1,7 @@
 # HANDOVER — AI assistant context for the SwissEnergy data lake
 
 > Read this first. It is the fastest complete picture of the project for an AI coding assistant
-> (Claude Code, Copilot, Amazon Q, ChatGPT). Last updated: 2026-11-05.
+> (Claude Code, Copilot, Amazon Q, ChatGPT). Last updated: 2026-11-11.
 > Deeper docs: `Project_template.md` (backlog, structure), `project_guidelines.md` (rules),
 > `README.md` (setup), `docs/Our_Pipelines_A_guidance_for_idiots.md` (non-technical).
 
@@ -9,8 +9,9 @@
 University project (HSLU, team Max, Stefan, Florian): "Snow, Water and the Swiss Winter Premium".
 Research question: how much of the Swiss winter electricity price premium is explained by
 hydrology (snow, precipitation, reservoir levels) versus fuel prices (gas)? We built an AWS
-medallion data lake: **Bronze (`raw/`) → Silver (`clean/`) → Gold (`gold/`, not built yet)**.
-Ingestion and Silver are done, deployed, scheduled and backfilled. **Next: Gold weekly table, then RQ1/RQ2 models.**
+medallion data lake: **Bronze (`raw/`) → Silver (`clean/`) → Gold (`gold/`)**.
+Ingestion and Silver are done, deployed, scheduled and backfilled. Gold weekly tables are built
+(manually, not scheduled yet). **Next: Athena views, then RQ1/RQ2 models.**
 
 ## 2. Environment facts (do not guess these)
 | Item | Value |
@@ -72,6 +73,26 @@ like `snow_depth_cm:range;temp_mean_c:step` on wide tables). Timestamps are stor
 
 `sfoe_region` = canton mapping (VS→Wallis, GR→Graubuenden, TI→Tessin, other CH cantons→UebrigCH, Liechtenstein→NULL). It approximates catchments by canton borders.
 
+### Gold (Parquet in `gold/<table>/`, Glue db `swissenergy`, built by Athena CTAS)
+Source of truth `transformations/silver_to_gold.sql` (header documents every rule); run with
+`scripts/build_gold.py` (empties `gold/<table>/`, runs the statements in order, runs checks).
+Not scheduled yet: rebuild manually after Silver changes. Key of every table: `week_start`
+(ISO week, UTC, Monday).
+
+| Table | Grain | Contents |
+|---|---|---|
+| `gold_dim_week` | week, 1990-12-31 → | week_end, iso_year, iso_week, month_start (month of the Thursday), is_winter (Oct–Mar), hydro_year (Oct–Sep, named by end year), is_complete (as of build) |
+| `gold_market_weekly` | week, 2014-12-29 → | price_{ch,de,fr,it_nord}_eur_mwh, premium_vs_{de,fr,it_nord,neighbours}_eur_mwh, ch_price_hours, load_mean_mw, load_mwh, gen_*_mwh per type, pump_consumption_mwh, gas_eu_usd_mmbtu + gas_month |
+| `gold_hydro_weekly` | week × region (4 regions + TotalCH), 1990-12-31 → | temp_mean_c, precip_mm, snow_depth_cm, new_snow_cm, each with `*_anom_*` vs. 1991–2020 and `n_stations_*`; stored_end_gwh, stored_change_gwh, capacity_gwh, fill_end_pct, fill_end_anom_pp (vs. 2000–2020) |
+
+Gold QC rules: a value is used unless its own column is flagged (`qc_flag_range` on ENTSO-E and
+World Bank, the column's entry in `qc_detail` on wide tables). Exceptions: prices, load and
+generation drop only range-flagged values (steps and flat stretches are real); snow depth
+−3..0 cm counts as 0 cm. Station-weeks need ≥ 5 valid days; anomalies are per station (≥ 10
+reference years) and then averaged, so use `*_anom_*` in models, not absolute regional means
+(station mix changes over time). Reservoir row dated Monday M = end-of-week stock of week M − 7.
+Where one hour has PT60M and PT15M rows, the finest resolution wins; DE_AT_LU + DE_LU = `DE`.
+
 ## 5. Code map
 ```
 lambdas/common/ingest_utils.py      shared ingestion helpers (bundled into every ingestion zip)
@@ -82,6 +103,8 @@ transformations/silver_<source>.py  per-source parsing + QC rules; each exposes 
 transformations/qc_engine.py        QCRule, apply_qc (one value col), apply_qc_multi (wide tables)
 scripts/deploy_lambdas.py           idempotent: roles, zips, functions, schedules (FUNCTIONS dict is the source of truth)
 scripts/backfill_2015_2026.py       invokes ingestion Lambdas with historical events (ENTSO-E yearly windows, monthly retry)
+transformations/silver_to_gold.sql  Gold CTAS statements (dim_week, market_weekly, hydro_weekly)
+scripts/build_gold.py               runs silver_to_gold.sql in Athena + verification checks (--check-only)
 docs/archive/                       retired Learner Lab material (do not follow its LabRole instructions)
 ```
 
@@ -112,13 +135,8 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 11. Data quality: negative snow depth (−1..−3 cm noise → treat as 0; down to −97 cm errors → exclude) is flagged `range`; ~3 % of MeteoSwiss rows flagged overall; Swiss gas generation flat for days → persistence flags (real, not errors).
 
 ## 8. Next tasks (in order)
-1. **Gold weekly table (Task 3.1)** `transformations/silver_to_gold.sql` via Athena CTAS into `gold/`, or a Lambda step. Suggested grain: ISO week (UTC, Monday start) × sfoe_region where applicable. Contents:
-   - CH and neighbour prices: duration-weighted mean `sum(price*duration_minutes)/sum(duration_minutes)`, `sequence = 1`, plus Swiss premium vs. DE/FR/IT_NORD.
-   - CH load and generation by type (energy = MW × duration/60 → MWh).
-   - Weather and snow aggregated per `sfoe_region` (exclude `qc_flag_any` or apply documented rules), anomalies vs. 1991–2020 weekly climatology.
-   - `sfoe_reservoirs` (week_date is the Sunday-24:00 stock labelled with the following Monday → align carefully).
-   - Gas: monthly `worldbank_commodities` "Natural gas, Europe" forward-filled to weeks.
-2. `transformations/athena_schema_setup.sql`: views, e.g. wide regional weather.
+1. ~~Gold weekly tables (Task 3.1)~~ built 2026-11-11 (see §4 Gold). Open: schedule the rebuild (Lambda step after Silver, or own schedule via `deploy_lambdas.py`).
+2. `transformations/athena_schema_setup.sql`: views, e.g. a wide RQ1 view (`gold_market_weekly` + TotalCH/regional columns of `gold_hydro_weekly` via `gold_dim_week`), wide regional weather.
 3. RQ1 `analysis/rq1_winter_premium_ols.py`: OLS with White/Newey-West SE, 2022 dummy, gas controls.
 4. RQ2 `analysis/rq2_reservoir_forecast.py`: lagged regression, train 2015–2023, test 2024–2026 (team discussed 2020+ for scope; pre-2020 data is available and recommended for RQ2).
 5. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
