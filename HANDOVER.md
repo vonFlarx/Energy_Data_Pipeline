@@ -11,7 +11,8 @@ Research question: how much of the Swiss winter electricity price premium is exp
 hydrology (snow, precipitation, reservoir levels) versus fuel prices (gas)? We built an AWS
 medallion data lake: **Bronze (`raw/`) → Silver (`clean/`) → Gold (`gold/`)**.
 Ingestion and Silver are done, deployed, scheduled and backfilled. Gold weekly tables are built
-and refresh automatically after every Silver run. **Next: Athena views, then RQ1/RQ2 models.**
+and refresh automatically after every Silver run; Athena views and a first RQ1 model exist.
+**Next: RQ1 robustness/charts, then RQ2.**
 
 ## 2. Environment facts (do not guess these)
 | Item | Value |
@@ -97,6 +98,13 @@ reference years) and then averaged, so use `*_anom_*` in models, not absolute re
 (station mix changes over time). Reservoir row dated Monday M = end-of-week stock of week M − 7.
 Where one hour has PT60M and PT15M rows, the finest resolution wins; DE_AT_LU + DE_LU = `DE`.
 
+### Views (`transformations/athena_schema_setup.sql`, recreated by the Gold Lambda after every build)
+| View | Grain | Use |
+|---|---|---|
+| `v_weekly_wide` | complete week, 2015-01-05 → | RQ1 input: dim + market + all regional hydro columns + `is_2022` (Thursday in 2022) |
+| `v_hydro_regional_wide` | week | hydro columns per region side by side, suffix `_wallis`, `_graubuenden`, `_tessin`, `_uebrigch`, `_totalch` |
+| `v_rq2_reservoir` | week × region | RQ2 input: reservoir target + weather/snow features + calendar (lags built in Python) |
+
 ## 5. Code map
 ```
 lambdas/common/ingest_utils.py      shared ingestion helpers (bundled into every ingestion zip)
@@ -110,6 +118,9 @@ scripts/backfill_2015_2026.py       invokes ingestion Lambdas with historical ev
 transformations/silver_to_gold.sql  Gold CTAS statements (dim_week, market_weekly, hydro_weekly)
 transformations/silver_to_gold.py   Gold Lambda: runs the SQL in Athena + verification checks
 scripts/build_gold.py               same code locally (--check-only)
+transformations/athena_schema_setup.sql  views on Gold (v_weekly_wide, v_hydro_regional_wide, v_rq2_reservoir)
+analysis/athena_io.py               read_sql(sql) -> pandas DataFrame (plain boto3, typed columns)
+analysis/rq1_winter_premium_ols.py  RQ1 OLS (national + regional models) -> analysis/output/
 docs/archive/                       retired Learner Lab material (do not follow its LabRole instructions)
 ```
 
@@ -141,8 +152,8 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 
 ## 8. Next tasks (in order)
 1. ~~Gold weekly tables (Task 3.1)~~ built and auto-refreshed after Silver since 2026-11-11 (see §3, §4 Gold).
-2. `transformations/athena_schema_setup.sql`: views, e.g. a wide RQ1 view (`gold_market_weekly` + TotalCH/regional columns of `gold_hydro_weekly` via `gold_dim_week`), wide regional weather.
-3. RQ1 `analysis/rq1_winter_premium_ols.py`: OLS with White/Newey-West SE, 2022 dummy, gas controls.
+2. ~~`transformations/athena_schema_setup.sql`~~ views done 2026-11-11 (see §4 Views).
+3. ~~RQ1 `analysis/rq1_winter_premium_ols.py`~~ first version 2026-11-11. Decisions (user): target `premium_vs_neighbours_eur_mwh`; all weeks with winter (Oct–Mar) interactions on every hydro and gas driver; 2022 dummy = calendar year 2022; national (TotalCH) and regional anomalies in **separate** models, never mixed. White + Newey-West (4, robustness 13). Outputs in `analysis/output/` (git-ignored). Open: charts, robustness (log gas, EUR conversion, lag choice), interpretation for the report.
 4. RQ2 `analysis/rq2_reservoir_forecast.py`: lagged regression, train 2015–2023, test 2024–2026 (team discussed 2020+ for scope; pre-2020 data is available and recommended for RQ2).
 5. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
 

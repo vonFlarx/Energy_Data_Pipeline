@@ -1,3 +1,6 @@
 # Local tooling (deploy, backfill, transformations, analysis).
 # Lambda packages have their own requirements.txt under lambdas/<source>/.
 boto3>=1.35
+# analysis (analysis/rq*.py)
+pandas>=2.2
+statsmodels>=0.14

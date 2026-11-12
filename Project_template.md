@@ -97,7 +97,7 @@ Energy_Data_Pipeline/
 
 ### Phase 3: Gold Layer & Modeling
 *   [x] **Task 3.1 (built 2026-11-11; Lambda `swissenergy-silver-to-gold`, invoked by the Silver Lambda after every run that wrote rows; locally `scripts/build_gold.py`):** Write `transformations/silver_to_gold.sql` (RQ3) utilizing Athena `CREATE TABLE AS SELECT` (CTAS) to join ENTSO-E, Weather, and Reservoir data into a weekly Star Schema fact table.
-*   [ ] **Task 3.2:** Write `analysis/rq1_winter_premium_ols.py` (RQ1). Target variable is `Swiss Premium`. Must include OLS regression with White/Newey-West robust standard errors, a 2022 dummy variable, and gas controls.
+*   [x] **Task 3.2 (first version 2026-11-11 on view `v_weekly_wide`; national and regional models, winter interactions; see HANDOVER §8):** Write `analysis/rq1_winter_premium_ols.py` (RQ1). Target variable is `Swiss Premium`. Must include OLS regression with White/Newey-West robust standard errors, a 2022 dummy variable, and gas controls.
 *   [ ] **Task 3.3:** Write `analysis/rq2_reservoir_forecast.py` (RQ2). Implement a lagged regression model forecasting reservoir levels from early weather anomalies. Train: 2015-2023, Test: 2024-2026.
 
 ### Phase 4: Collaboration
