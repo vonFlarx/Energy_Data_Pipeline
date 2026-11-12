@@ -22,13 +22,25 @@ Event (all optional)
 {"sources": ["entsoe", "meteoswiss"],   # default: all
  "mode": "incremental" | "rebuild",     # default: incremental
  "ingest_dates": ["2026-11-05"],        # incremental only; default today + yesterday
- "datasets": ["prices"]}                # ENTSO-E only
+ "datasets": ["prices"],                # ENTSO-E only
+ "gold": false}                         # skip the Gold refresh (default: true)
 "rebuild" reprocesses all Bronze data, e.g. after a parser change.
+
+Gold refresh
+------------
+Every run that wrote Silver rows invokes the Gold Lambda (``GOLD_FUNCTION``,
+swissenergy-silver-to-gold) asynchronously at the end, also when some
+sources failed: Gold is rebuilt from whatever Silver holds, and the retry of
+this run triggers it again.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import time
+
+import boto3
 
 import silver_common as sc
 import silver_entsoe
@@ -45,6 +57,18 @@ SOURCES = {
     "sfoe": silver_sfoe,
     "worldbank": silver_worldbank,
 }
+
+
+def trigger_gold(results: dict) -> None:
+    """Invoke the Gold Lambda asynchronously if any Silver table got rows."""
+    function = os.environ.get("GOLD_FUNCTION")
+    tables = sorted({r["table"] for res in results.values() for r in res if r.get("rows")})
+    if not function or not tables:
+        LOG.info("Gold refresh not triggered (function=%s, tables written=%s)", function, tables)
+        return
+    boto3.client("lambda").invoke(FunctionName=function, InvocationType="Event",
+                                  Payload=json.dumps({"trigger": "silver", "tables": tables}))
+    LOG.info("Gold refresh triggered (%s) for %s", function, tables)
 
 
 def lambda_handler(event, context):
@@ -68,6 +92,12 @@ def lambda_handler(event, context):
         except Exception as err:  # keep going with the other sources
             LOG.exception("Failed source %s", name)
             errors.append({"source": name, "error": str(err)[:300]})
+    if event.get("gold", True):
+        try:
+            trigger_gold(results)
+        except Exception as err:
+            LOG.exception("Could not trigger the Gold refresh")
+            errors.append({"source": "gold-trigger", "error": str(err)[:300]})
     if errors:
         raise RuntimeError(f"bronze_to_silver failed for {errors}; succeeded: {list(results)}")
     return {"mode": mode, "results": results}
