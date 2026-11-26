@@ -34,6 +34,15 @@ Outputs (analysis/output/, git-ignored, rebuilt on every run)
     rq1_<model>_effects.csv        summer and winter effect per driver (NW4)
     rq1_summary.md                 fit, block tests, incremental R², effects
 
+Athena tables (s3://swissenergy-dl-353400075932/results/<table>/, rebuilt
+on every run, for Tableau or other BI tools; see athena_io.publish_table)
+    swissenergy.rq1_coefficients   model, term, coef, SE and p (White, NW4, NW13)
+    swissenergy.rq1_effects        model, driver, season, effect, SE, p, 95% CI
+    swissenergy.rq1_model_fit      model, n, R², sample, per block: terms,
+                                   incremental R², Wald, p
+    swissenergy.rq1_weekly_fit     model, week, actual and fitted premium,
+                                   residual, winter flag
+
 Usage:
     python analysis/rq1_winter_premium_ols.py
 """
@@ -48,11 +57,12 @@ import pandas as pd
 import statsmodels.api as sm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from athena_io import read_sql  # noqa: E402
+from athena_io import publish_table, read_sql  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "output"
 TARGET = "premium_vs_neighbours_eur_mwh"
 NW_LAGS = (4, 13)
+Z95 = 1.959964
 REGIONS = ["wallis", "graubuenden", "tessin", "uebrigch"]
 HYDRO_VARS = ["snow_depth_anom_cm", "precip_anom_mm", "fill_end_anom_pp"]
 GAS = ["gas_eu_usd_mmbtu"]
@@ -114,6 +124,8 @@ def run_model(name: str, df: pd.DataFrame, hydro: list[str]) -> dict:
             effects.append({"driver": col, "season": season, "effect": float(np.squeeze(t.effect)),
                             "se_nw": float(np.squeeze(t.sd)), "p_nw": float(np.squeeze(t.pvalue))})
     effects = pd.DataFrame(effects)
+    effects["ci_low"] = effects["effect"] - Z95 * effects["se_nw"]
+    effects["ci_high"] = effects["effect"] + Z95 * effects["se_nw"]
 
     r2_full = main.rsquared
     blocks = {}
@@ -125,9 +137,33 @@ def run_model(name: str, df: pd.DataFrame, hydro: list[str]) -> dict:
 
     coef.to_csv(OUT / f"rq1_{name}_coefficients.csv")
     effects.to_csv(OUT / f"rq1_{name}_effects.csv", index=False)
+    weekly = pd.DataFrame({"week_start": info["weeks"], "actual": y, "fitted": main.fittedvalues,
+                           "residual": main.resid, "is_winter": X["is_winter"].astype(bool)})
     return {"name": name, "n": int(main.nobs), "r2": r2_full, "r2_adj": main.rsquared_adj,
             "first": info["weeks"].min().date(), "last": info["weeks"].max().date(),
-            "blocks": blocks, "effects": effects, "coef": coef}
+            "blocks": blocks, "effects": effects, "coef": coef, "weekly": weekly}
+
+
+def publish(results: list[dict]) -> None:
+    """Long (tidy) tables, one per result type, ``model`` as first column."""
+    def stack(key: str, **kw) -> pd.DataFrame:
+        return pd.concat([r[key].reset_index(**kw).assign(model=r["name"]) for r in results])
+
+    def first_model(df: pd.DataFrame) -> pd.DataFrame:
+        return df[["model", *[c for c in df.columns if c != "model"]]]
+
+    fit = pd.DataFrame([{"model": r["name"], "n": r["n"], "r2": r["r2"], "r2_adj": r["r2_adj"],
+                         "first_week": r["first"], "last_week": r["last"], "block": block,
+                         "terms": b["terms"], "incremental_r2": b["incremental_r2"],
+                         "wald_nw": b["wald"], "p_nw": b["p_nw"]}
+                        for r in results for block, b in r["blocks"].items()])
+    publish_table(first_model(stack("coef")), "rq1_coefficients",
+                  "RQ1 OLS coefficients (rq1_winter_premium_ols.py)")
+    publish_table(first_model(stack("effects", drop=True)), "rq1_effects",
+                  "RQ1 summer and winter effect per driver, NW4 (rq1_winter_premium_ols.py)")
+    publish_table(fit, "rq1_model_fit", "RQ1 fit and block tests (rq1_winter_premium_ols.py)")
+    publish_table(first_model(stack("weekly", drop=True)), "rq1_weekly_fit",
+                  "RQ1 actual vs fitted premium per week (rq1_winter_premium_ols.py)")
 
 
 def summary_md(results: list[dict]) -> str:
@@ -161,6 +197,7 @@ def main() -> int:
     text = summary_md(results)
     (OUT / "rq1_summary.md").write_text(text, encoding="utf-8")
     print(text)
+    publish(results)
     return 0
 
 
