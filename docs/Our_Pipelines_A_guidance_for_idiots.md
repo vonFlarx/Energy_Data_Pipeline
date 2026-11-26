@@ -109,7 +109,7 @@ The **reservoir region** is the trick that makes everything fit together. The en
 - **The European electricity data website is slow.** It sometimes takes 30 seconds per request and occasionally times out. Our robots wait and retry by themselves.
 - **One open question:** for Germany, the data source publishes *two* price series side by side. Until we know exactly what the second one is, the analysis should use series 1.
 - **The World Bank hides its updates behind new links.** Our gas price robot was downloading an old file that stopped in December 2024. It now looks up the current link every month, and we have prices up to October 2026.
-- **The reservoir statistics are late.** The energy office hasn't published new numbers since 28 September 2026. That isn't our mistake: our robot checks every week and now raises a warning when the data is more than 3 weeks old.
+- **The reservoir statistics moved.** In autumn 2026 the energy office started publishing the file at a new web address, and the old address stopped updating after 28 September. We noticed because our robot raises a warning when the data is more than 3 weeks old. On 26 November we switched to the new address, and the missing weeks are back.
 - **Sensors make mistakes.** About 3% of weather rows have a quality flag. Most of them are snow depth sensors reporting *negative* snow, usually −1 or −2 cm (meaning "no snow"), sometimes nonsense like −97 cm. We keep these values with the flag; the analysis decides whether to treat them as zero or skip them.
 
 ---
