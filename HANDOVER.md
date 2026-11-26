@@ -11,8 +11,10 @@ Research question: how much of the Swiss winter electricity price premium is exp
 hydrology (snow, precipitation, reservoir levels) versus fuel prices (gas)? We built an AWS
 medallion data lake: **Bronze (`raw/`) → Silver (`clean/`) → Gold (`gold/`)**.
 Ingestion and Silver are done, deployed, scheduled and backfilled. Gold weekly tables are built
-and refresh automatically after every Silver run; Athena views and a first RQ1 model exist.
-**Next: RQ1 robustness/charts, then RQ2.**
+and refresh automatically after every Silver run; Athena views, RQ1 (with robustness) and RQ2 are done,
+and their results are Athena tables (`gold_rq*`).
+**Next: Power BI dashboard on Athena (`docs/dashboard_connection.md`), then the slides
+(`docs/presentation_outline.md`); presentation mid-December 2026.**
 
 ## 2. Environment facts (do not guess these)
 | Item | Value |
@@ -104,6 +106,14 @@ Where one hour has PT60M and PT15M rows, the finest resolution wins; DE_AT_LU + 
 | `v_weekly_wide` | complete week, 2015-01-05 → | RQ1 input: dim + market + all regional hydro columns + `is_2022` (Thursday in 2022) |
 | `v_hydro_regional_wide` | week | hydro columns per region side by side, suffix `_wallis`, `_graubuenden`, `_tessin`, `_uebrigch`, `_totalch` |
 | `v_rq2_reservoir` | week × region | RQ2 input: reservoir target + weather/snow features + calendar (lags built in Python) |
+| `v_pipeline_status` | Silver/Gold table | rows, first/last date, QC-flagged rows (dashboard page on the lake itself) |
+
+### Model results (`scripts/publish_results.py`, Parquet in `gold/results/<table>/`)
+`gold_rq1_effects` (spec × driver × season: effect per unit/SD, 95% CI, p), `gold_rq2_predictions`
+(issue week × region × horizon: actual vs. climatology/persistence/reservoir/weather forecasts, test
+2024–2026), `gold_rq2_scores` (MAE/RMSE per model, region, horizon, training window). Not rebuilt by
+the Gold Lambda (it never touches `gold/results/`); rerun the script after model changes and before
+the presentation.
 
 ## 5. Code map
 ```
@@ -118,10 +128,16 @@ scripts/backfill_2015_2026.py       invokes ingestion Lambdas with historical ev
 transformations/silver_to_gold.sql  Gold CTAS statements (dim_week, market_weekly, hydro_weekly)
 transformations/silver_to_gold.py   Gold Lambda: runs the SQL in Athena + verification checks
 scripts/build_gold.py               same code locally (--check-only)
-transformations/athena_schema_setup.sql  views on Gold (v_weekly_wide, v_hydro_regional_wide, v_rq2_reservoir)
+transformations/athena_schema_setup.sql  views on Gold (v_weekly_wide, v_hydro_regional_wide, v_rq2_reservoir, v_pipeline_status)
 analysis/athena_io.py               read_sql(sql) -> pandas DataFrame (plain boto3, typed columns)
 analysis/rq1_winter_premium_ols.py  RQ1 OLS (national + regional models) -> analysis/output/
 analysis/rq1_robustness_and_charts.py  RQ1 robustness (2020+, excl. 2022, excl. 2021-23, vs DE/FR/IT_NORD, NW13) + charts -> analysis/rq1_results.md, analysis/charts/ (both committed)
+analysis/rq2_reservoir_forecast.py  RQ2 forecast (climatology, persistence, reservoir-only, reservoir+weather; h = 4/13/26 weeks; train 2015-2023, test 2024-2026, robustness train 2000-2023) -> analysis/rq2_results.md, charts
+scripts/publish_results.py          refits RQ1/RQ2 and writes gold_rq1_effects, gold_rq2_predictions, gold_rq2_scores to Athena
+scripts/export_gold.py              CSV export of views + results to exports/ (git-ignored; offline fallback for the dashboard)
+docs/dashboard_connection.md        Power BI / Grafana on Athena (ODBC, SSO default credentials)
+docs/architecture/architecture.svg  architecture diagram (PNG rendered next to it with headless Chrome)
+docs/presentation_outline.md        slide plan with key numbers
 docs/archive/                       retired Learner Lab material (do not follow its LabRole instructions)
 ```
 
@@ -155,8 +171,10 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 1. ~~Gold weekly tables (Task 3.1)~~ built and auto-refreshed after Silver since 2026-11-11 (see §3, §4 Gold).
 2. ~~`transformations/athena_schema_setup.sql`~~ views done 2026-11-11 (see §4 Views).
 3. ~~RQ1 `analysis/rq1_winter_premium_ols.py`~~ first version 2026-11-11; robustness checks and report charts 2026-11-26 (`analysis/rq1_robustness_and_charts.py`, results in `analysis/rq1_results.md`). Decisions (user): target `premium_vs_neighbours_eur_mwh`; all weeks with winter (Oct–Mar) interactions on every hydro and gas driver; 2022 dummy = calendar year 2022; national (TotalCH) and regional anomalies in **separate** models, never mixed. White + Newey-West (4, robustness 13). Outputs in `analysis/output/` (git-ignored). Open: charts, robustness (log gas, EUR conversion, lag choice), interpretation for the report.
-4. RQ2 `analysis/rq2_reservoir_forecast.py`: lagged regression, train 2015–2023, test 2024–2026 (team discussed 2020+ for scope; pre-2020 data is available and recommended for RQ2).
-5. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
+4. ~~RQ2 `analysis/rq2_reservoir_forecast.py`~~ done 2026-11-26: per region and horizon (4/13/26 weeks) OLS on the fill anomaly; TotalCH 13 weeks MAE 4.6 pp vs. 6.9 pp climatology; weather adds 8–19 % over reservoir-only (see `analysis/rq2_results.md`).
+5. Dashboard: Power BI Desktop on Athena (Import mode), pages: premium, hydrology per region, RQ1, RQ2, data lake status. Setup in `docs/dashboard_connection.md`.
+6. Presentation (mid-December 2026): `docs/presentation_outline.md`. Freeze deploys one week before.
+7. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
 
 ## 9. Working agreements with the user (Florian)
 - Prefers you act autonomously and report concisely; verify with real runs and Athena queries before claiming done.

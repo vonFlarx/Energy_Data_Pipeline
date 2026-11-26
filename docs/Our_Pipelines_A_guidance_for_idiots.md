@@ -119,9 +119,11 @@ The **reservoir region** is the trick that makes everything fit together. The en
 | Step | What it means | Status |
 |---|---|---|
 | Cleaning robots for weather, snow, reservoirs and gas prices | Same as for electricity: tidy tables with quality flags | ✅ done |
-| Gold layer: one weekly table | Joins price, weather, snow, reservoir and gas data week by week, per reservoir region. This is the "plated dish" the analysis eats. | ⏳ next |
-| RQ1: winter premium model | Statistics: how much of the winter price premium is explained by water vs. gas prices? | 🔜 |
-| RQ2: reservoir forecast | Can early-winter snow and rain predict spring reservoir levels? | 🔜 |
+| Gold layer: one weekly table | Joins price, weather, snow, reservoir and gas data week by week, per reservoir region. This is the "plated dish" the analysis eats. | ✅ done (Stefan) |
+| RQ1: winter premium model | Statistics: how much of the winter price premium is explained by water vs. gas prices? Answer: both matter. Fuller reservoirs and more snow lower the premium, while expensive gas raises it. | ✅ done |
+| RQ2: reservoir forecast | Can snow and rain help predict reservoir levels weeks ahead? Answer: yes, a little. Three months ahead the forecast misses by about 5 percentage points, a third better than assuming a "normal year". | ✅ done |
+| Dashboard | Charts you can click through, reading our data straight from AWS (Power BI) | ⏳ next |
+| Presentation | Mid-December 2026 | ⏳ |
 | Automatic deployment from GitHub | Code changes go live automatically when merged, for the whole team | 🔜 |
 
 ---

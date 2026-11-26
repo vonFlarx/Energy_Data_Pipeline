@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 700" width="1440" height="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>SwissEnergy data lake architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
+    </marker>
+    <style>
+      .t  { font-size: 15px; font-weight: 600; fill: #191919; }
+      .s  { font-size: 12px; fill: #666666; }
+      .h  { font-size: 13px; font-weight: 700; fill: #666666; letter-spacing: 1.5px; }
+      .box { fill: #ffffff; stroke: #c8c8c8; stroke-width: 1.2; }
+      .src { fill: #f7f7f7; stroke: #c8c8c8; stroke-width: 1.2; }
+      .bronze { fill: #fbeee6; stroke: #c98a5e; stroke-width: 1.5; }
+      .silver { fill: #eef1f4; stroke: #8a97a6; stroke-width: 1.5; }
+      .gold   { fill: #fdf5dc; stroke: #c9a227; stroke-width: 1.5; }
+      .lam  { fill: #ffffff; stroke: #f47230; stroke-width: 1.5; }
+      .use  { fill: #eaf2fc; stroke: #257de0; stroke-width: 1.5; }
+      .a { stroke: #666666; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .d { stroke: #666666; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1440" height="700" fill="#ffffff"/>
+  <text x="30" y="42" font-size="24" font-weight="700" fill="#191919">SwissEnergy data lake on AWS</text>
+  <text x="30" y="66" class="s">Snow, Water and the Swiss Winter Premium · team account DLDW_202616 · region us-east-1 · all times UTC</text>
+
+  <!-- column headers -->
+  <text x="30"   y="110" class="h">SOURCES</text>
+  <text x="270"  y="110" class="h">INGESTION</text>
+  <text x="520"  y="110" class="h">BRONZE</text>
+  <text x="760"  y="110" class="h">SILVER</text>
+  <text x="1000" y="110" class="h">GOLD</text>
+  <text x="1240" y="110" class="h">USE</text>
+
+  <!-- sources -->
+  <rect class="src" x="30" y="125" width="200" height="66" rx="8"/>
+  <text x="44" y="152" class="t">ENTSO-E</text>
+  <text x="44" y="172" class="s">prices CH/DE/FR/IT, load, gen.</text>
+  <rect class="src" x="30" y="203" width="200" height="66" rx="8"/>
+  <text x="44" y="230" class="t">MeteoSwiss</text>
+  <text x="44" y="250" class="s">daily weather, ~300 stations</text>
+  <rect class="src" x="30" y="281" width="200" height="66" rx="8"/>
+  <text x="44" y="308" class="t">SLF</text>
+  <text x="44" y="328" class="s">snow depth, new snow</text>
+  <rect class="src" x="30" y="359" width="200" height="66" rx="8"/>
+  <text x="44" y="386" class="t">SFOE / BFE</text>
+  <text x="44" y="406" class="s">weekly reservoir levels</text>
+  <rect class="src" x="30" y="437" width="200" height="66" rx="8"/>
+  <text x="44" y="464" class="t">World Bank</text>
+  <text x="44" y="484" class="s">monthly gas price (TTF)</text>
+
+  <!-- ingestion -->
+  <rect class="lam" x="270" y="125" width="200" height="378" rx="8"/>
+  <text x="286" y="156" class="t">5 ingestion Lambdas</text>
+  <text x="286" y="178" class="s">Python 3.12, one per source</text>
+  <text x="286" y="214" class="s">EventBridge schedules:</text>
+  <text x="286" y="236" class="s">07:00  SLF (daily)</text>
+  <text x="286" y="256" class="s">08:00  MeteoSwiss (daily)</text>
+  <text x="286" y="276" class="s">15:00  ENTSO-E (daily)</text>
+  <text x="286" y="296" class="s">Thu    SFOE (weekly)</text>
+  <text x="286" y="316" class="s">5th    World Bank (monthly)</text>
+  <text x="286" y="352" class="s">retries on 429/5xx,</text>
+  <text x="286" y="372" class="s">overlapping windows,</text>
+  <text x="286" y="392" class="s">token from Lambda env</text>
+  <text x="286" y="428" class="s">backfill 2015+ (ENTSO-E),</text>
+  <text x="286" y="448" class="s">1991+ (weather, snow)</text>
+
+  <!-- arrows sources -> ingestion -->
+  <path class="a" d="M230,158 H266"/>
+  <path class="a" d="M230,236 H266"/>
+  <path class="a" d="M230,314 H266"/>
+  <path class="a" d="M230,392 H266"/>
+  <path class="a" d="M230,470 H266"/>
+
+  <!-- bronze -->
+  <rect class="bronze" x="520" y="125" width="190" height="378" rx="8"/>
+  <text x="536" y="156" class="t">S3 raw/</text>
+  <text x="536" y="178" class="s">original files, unchanged</text>
+  <text x="536" y="214" class="s">XML · CSV · JSON · XLSX</text>
+  <text x="536" y="250" class="s">append-only,</text>
+  <text x="536" y="270" class="s">partitioned by</text>
+  <text x="536" y="290" class="s">source / dataset /</text>
+  <text x="536" y="310" class="s">ingest_date</text>
+  <text x="536" y="346" class="s">nothing is ever</text>
+  <text x="536" y="366" class="s">overwritten: every</text>
+  <text x="536" y="386" class="s">layer above can be</text>
+  <text x="536" y="406" class="s">rebuilt from here</text>
+  <path class="a" d="M470,314 H516"/>
+
+  <!-- silver -->
+  <rect class="lam" x="740" y="125" width="210" height="120" rx="8"/>
+  <text x="756" y="156" class="t">Bronze → Silver Lambda</text>
+  <text x="756" y="178" class="s">daily 15:30, incremental</text>
+  <text x="756" y="198" class="s">parse · UTC · deduplicate</text>
+  <text x="756" y="218" class="s">QC: range, step, persistence</text>
+  <rect class="silver" x="740" y="275" width="210" height="228" rx="8"/>
+  <text x="756" y="306" class="t">S3 clean/ + Glue</text>
+  <text x="756" y="328" class="s">Parquet, 9 tables</text>
+  <text x="756" y="358" class="s">entsoe_prices / load / gen.</text>
+  <text x="756" y="378" class="s">meteoswiss_daily, stations</text>
+  <text x="756" y="398" class="s">slf_snow_daily, stations</text>
+  <text x="756" y="418" class="s">sfoe_reservoirs</text>
+  <text x="756" y="438" class="s">worldbank_commodities</text>
+  <text x="756" y="474" class="s">rows flagged, never dropped</text>
+  <path class="a" d="M710,190 H736"/>
+  <path class="a" d="M845,245 V271"/>
+
+  <!-- gold -->
+  <rect class="lam" x="980" y="125" width="210" height="120" rx="8"/>
+  <text x="996" y="156" class="t">Silver → Gold Lambda</text>
+  <text x="996" y="178" class="s">started by Silver</text>
+  <text x="996" y="198" class="s">Athena SQL (CTAS), weekly</text>
+  <text x="996" y="218" class="s">8 automatic checks</text>
+  <rect class="gold" x="980" y="275" width="210" height="228" rx="8"/>
+  <text x="996" y="306" class="t">S3 gold/ + views</text>
+  <text x="996" y="328" class="s">ISO week, UTC, Monday</text>
+  <text x="996" y="358" class="s">gold_dim_week</text>
+  <text x="996" y="378" class="s">gold_market_weekly</text>
+  <text x="996" y="398" class="s">gold_hydro_weekly</text>
+  <text x="996" y="418" class="s">gold_rq1 / rq2 results</text>
+  <text x="996" y="448" class="s">v_weekly_wide (RQ1)</text>
+  <text x="996" y="468" class="s">v_rq2_reservoir (RQ2)</text>
+  <text x="996" y="488" class="s">v_pipeline_status</text>
+  <path class="a" d="M950,360 C965,360 960,190 976,190"/>
+  <path class="a" d="M1085,245 V271"/>
+
+  <!-- use -->
+  <rect class="use" x="1240" y="125" width="170" height="150" rx="8"/>
+  <text x="1256" y="156" class="t">Python models</text>
+  <text x="1256" y="178" class="s">RQ1 OLS, Newey-West</text>
+  <text x="1256" y="198" class="s">RQ2 lagged forecast</text>
+  <text x="1256" y="232" class="s">results written back</text>
+  <text x="1256" y="252" class="s">to gold_rq* tables</text>
+  <rect class="use" x="1240" y="305" width="170" height="198" rx="8"/>
+  <text x="1256" y="336" class="t">Dashboard</text>
+  <text x="1256" y="358" class="s">Power BI / Grafana</text>
+  <text x="1256" y="378" class="s">via Athena connector</text>
+  <text x="1256" y="414" class="s">SSO login, no keys</text>
+  <text x="1256" y="434" class="s">Import mode, refresh</text>
+  <text x="1256" y="454" class="s">on demand</text>
+  <path class="a" d="M1190,340 C1222,340 1212,190 1236,190"/>
+  <path class="d" d="M1240,255 C1218,255 1218,292 1194,292"/>
+  <path class="a" d="M1190,440 H1236"/>
+
+  <!-- footer band -->
+  <rect x="30" y="540" width="1380" height="128" rx="8" fill="#f7f7f7" stroke="#e0e0e0"/>
+  <text x="50" y="572" class="t">Cross-cutting</text>
+  <text x="50" y="598" class="s">Deploy: scripts/deploy_lambdas.py (idempotent: roles, functions, schedules) · Code and docs in GitHub (vonFlarx/Energy_Data_Pipeline)</text>
+  <text x="50" y="620" class="s">Security: SSO login only, ENTSO-E token only in local .env and Lambda environment, least-privilege IAM roles per layer</text>
+  <text x="50" y="642" class="s">Monitoring: CloudWatch logs, stale-data warnings (e.g. SFOE), Gold checks fail loudly · Cost: about 1 USD per month</text>
+</svg>
