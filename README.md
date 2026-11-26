@@ -83,6 +83,7 @@ docs/              architecture/ (diagram), dashboard_connection.md, presentatio
 - [x] Gold weekly star schema: `gold_dim_week`, `gold_market_weekly`, `gold_hydro_weekly`, rebuilt by Lambda `swissenergy-silver-to-gold` after every Silver run (locally: `python scripts\build_gold.py`)
 - [x] Athena views on Gold: `v_weekly_wide` (RQ1), `v_hydro_regional_wide`, `v_rq2_reservoir`, `v_pipeline_status`
 - [x] RQ1 winter premium OLS, first version (`python analysis\rq1_winter_premium_ols.py`, results in `analysis/output/`); robustness checks and report charts (`python analysis/rq1_robustness_and_charts.py` -> [analysis/rq1_results.md](analysis/rq1_results.md), `analysis/charts/`)
+- [x] RQ1 results as Athena tables for Tableau / BI (written by both RQ1 scripts to `s3://swissenergy-dl-353400075932/results/<table>/`): `rq1_coefficients`, `rq1_effects`, `rq1_model_fit`, `rq1_weekly_fit`, `rq1_robustness`
 - [x] RQ2 reservoir forecast (`python analysis/rq2_reservoir_forecast.py` -> [analysis/rq2_results.md](analysis/rq2_results.md), `analysis/charts/`)
 - [x] Model results in Athena: `gold_rq1_effects`, `gold_rq2_predictions`, `gold_rq2_scores` (`python scripts/publish_results.py`)
 - [x] Architecture diagram ([docs/architecture/architecture.png](docs/architecture/architecture.png)) and presentation outline ([docs/presentation_outline.md](docs/presentation_outline.md))
