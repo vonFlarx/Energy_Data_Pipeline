@@ -257,8 +257,8 @@ def results_md(specs: dict) -> str:
               "* `charts/rq1_effects.png` summer vs. winter effects per driver",
               "* `charts/rq1_robustness.png` winter effects across specifications", "",
               "## Caveats", "",
-              "* SFOE reservoir data ends 2026-09-28 (source not updated), so later weeks "
-              "drop out of the complete-case sample.",
+              "* The reservoir fill of a week is its end-of-week stock, so the running "
+              "week drops out of the complete-case sample until SFOE publishes it.",
               "* Associations, not causal effects: hydrology, gas and the premium share "
               "common drivers (e.g. the 2021-2023 crisis, French nuclear availability).",
               "* Regional anomalies are strongly correlated with each other; see "
