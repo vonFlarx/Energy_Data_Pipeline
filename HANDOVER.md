@@ -1,7 +1,7 @@
 # HANDOVER — AI assistant context for the SwissEnergy data lake
 
 > Read this first. It is the fastest complete picture of the project for an AI coding assistant
-> (Claude Code, Copilot, Amazon Q, ChatGPT). Last updated: 2026-11-11.
+> (Claude Code, Copilot, Amazon Q, ChatGPT). Last updated: 2026-11-26.
 > Deeper docs: `Project_template.md` (backlog, structure), `project_guidelines.md` (rules),
 > `README.md` (setup), `docs/Our_Pipelines_A_guidance_for_idiots.md` (non-technical).
 
@@ -175,6 +175,31 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 5. Dashboard: Power BI Desktop on Athena (Import mode), pages: premium, hydrology per region, RQ1, RQ2, data lake status. Setup in `docs/dashboard_connection.md`.
 6. Presentation (mid-December 2026): `docs/presentation_outline.md`. Freeze deploys one week before.
 7. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
+8. **Final report** (draft `docs/report/report_draft.md`, structure = course guideline Table 4, 20 pages,
+   must go into the official template). Open points found on 2026-11-26 by comparing the midterm
+   presentation (29 Oct 2026) with the repo. The midterm promised these, so the report needs them:
+   - **BQ2 (Claudia):** "Which past years looked most like this year, and what premium followed?" →
+     ranked comparable years. Not built; e.g. distance on snow/fill anomalies per `hydro_year`.
+   - **BQ3 (Reto):** each region's reservoir level vs. its **10-year range** (this week vs. band). Gold
+     anomalies use 2000–2020, so the 10-year band is still missing.
+   - **BQ4 (Reto):** "How fast do precipitation anomalies reach regional reservoirs?" → lag profile per
+     region. Not built; e.g. lagged correlation of `precip_anom_mm` vs. fill anomaly / `stored_change_gwh`.
+   - **BQ5 (Lena):** stability of the snow/reservoir/premium relationship 2015–2026. RQ1 period
+     robustness exists; rolling-window or per-winter estimates would answer it directly.
+   - **RQ1:** out-of-sample error not computed; check that the reported incremental R² is the
+     **adjusted** R² the midterm promised (95 % CIs exist in `gold_rq1_effects`).
+   - **RQ3:** design comparison "one weekly fact table vs. grain-specific facts" not written up; list
+     queries needing special handling (the 8 Gold checks are the consistency tests).
+   - **RQ4:** share flagged exists (`v_pipeline_status`); **precision on 200 manual reviews** not done.
+   - **RQ5 (60 → 15 min):** handled in code, but not measured: aggregate drift around the switches
+     (DE_LU/FR 2025-10-01, CH delivery day 2026-11-04), failed runs, list of code changes.
+   - **Dashboard tool:** midterm said Tableau, repo uses Power BI; the report must explain the switch.
+   - **RQ1 results stored twice** in Athena: `rq1_*` in `results/` (PR #7) and `gold_rq1_effects` in
+     `gold/results/` (PR #8). Pick one for report and dashboard, drop the other.
+   - **Glue catalog:** guideline asks for tags, owners and descriptions on tables; not set yet.
+   - **Evaluator access:** guideline wants URL/user/password; we only have SSO and no IAM users.
+     Ask the lecturers how they want access (Identity Center group or read-only role).
+   - **Sandbox lease:** confirm the account survives until grading.
 
 ## 9. Working agreements with the user (Florian)
 - Prefers you act autonomously and report concisely; verify with real runs and Athena queries before claiming done.
