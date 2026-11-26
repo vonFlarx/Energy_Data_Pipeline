@@ -14,6 +14,10 @@ and targets:
 Outputs
     analysis/charts/rq1_*.png      report charts (committed)
     analysis/rq1_results.md        results summary (committed, regenerated)
+    swissenergy.rq1_robustness     Athena table (s3://.../results/rq1_robustness/):
+                                   one row per spec, driver and season with
+                                   effect, SE, p, 95% CI, standardised effect,
+                                   n, R² and incremental R² of the spec
 
 Usage:
     python analysis/rq1_robustness_and_charts.py
@@ -34,6 +38,7 @@ import statsmodels.api as sm  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rq1_winter_premium_ols as rq1  # noqa: E402
+from athena_io import publish_table  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 CHARTS = HERE / "charts"
@@ -266,6 +271,21 @@ def results_md(specs: dict) -> str:
     return "\n".join(lines)
 
 
+def robustness_table(specs: dict) -> pd.DataFrame:
+    rows = []
+    for spec, s in specs.items():
+        for (driver, season), e in s["effects"].items():
+            rows.append({"spec": spec, "n": s["n"], "r2": s["r2"],
+                         "r2_hydrology": s["r2_hydrology"], "r2_gas": s["r2_gas"],
+                         "first_week": s["first"], "last_week": s["last"],
+                         "driver": driver, "driver_label": LABELS[driver], "season": season,
+                         "effect": e["effect"], "se_nw": e["se"], "p_nw": e["p"],
+                         "ci_low": e["effect"] - rq1.Z95 * e["se"],
+                         "ci_high": e["effect"] + rq1.Z95 * e["se"],
+                         "std_effect": e["std_effect"], "std_se": e["std_se"]})
+    return pd.DataFrame(rows)
+
+
 def main() -> int:
     CHARTS.mkdir(exist_ok=True)
     df = rq1.load()
@@ -278,6 +298,8 @@ def main() -> int:
     text = results_md(specs)
     RESULTS_MD.write_text(text, encoding="utf-8")
     print(text)
+    publish_table(robustness_table(specs), "rq1_robustness",
+                  "RQ1 robustness specs, national model (rq1_robustness_and_charts.py)")
     return 0
 
 
