@@ -16,6 +16,7 @@ token.txt
 # Local Data Storage (Do not commit raw/clean data)
 data/
 analysis/output/
+exports/
 *.csv
 *.xlsx
 *.xml

@@ -14,6 +14,9 @@
 --     v_rq2_reservoir        one row per week and region: reservoir target,
 --                            weather and snow features, calendar fields.
 --                            Input of RQ2 (lags are built in Python).
+--     v_pipeline_status      one row per Silver/Gold table: rows, first and
+--                            last date, QC-flagged rows (dashboard page
+--                            on the data lake itself)
 --
 -- Rules
 -- * Views only reshape Gold, they add no new aggregation or QC rules
@@ -174,3 +177,36 @@ SELECT h.week_start,
        h.n_stations_snow
 FROM swissenergy.gold_hydro_weekly h
 JOIN swissenergy.gold_dim_week w ON w.week_start = h.week_start;
+
+
+-- --------------------------------------------------------------------------
+-- v_pipeline_status
+-- --------------------------------------------------------------------------
+CREATE OR REPLACE VIEW swissenergy.v_pipeline_status AS
+SELECT 'entsoe_prices' AS table_name, 'silver' AS layer, count(*) AS row_count,
+       CAST(min(timestamp_utc) AS varchar) AS first_date, CAST(max(timestamp_utc) AS varchar) AS last_date,
+       count_if(qc_flag_any) AS qc_flagged_rows FROM swissenergy.entsoe_prices
+UNION ALL
+SELECT 'entsoe_load', 'silver', count(*), CAST(min(timestamp_utc) AS varchar),
+       CAST(max(timestamp_utc) AS varchar), count_if(qc_flag_any) FROM swissenergy.entsoe_load
+UNION ALL
+SELECT 'entsoe_generation', 'silver', count(*), CAST(min(timestamp_utc) AS varchar),
+       CAST(max(timestamp_utc) AS varchar), count_if(qc_flag_any) FROM swissenergy.entsoe_generation
+UNION ALL
+SELECT 'meteoswiss_daily', 'silver', count(*), CAST(min("date") AS varchar),
+       CAST(max("date") AS varchar), count_if(qc_flag_any) FROM swissenergy.meteoswiss_daily
+UNION ALL
+SELECT 'slf_snow_daily', 'silver', count(*), CAST(min("date") AS varchar),
+       CAST(max("date") AS varchar), count_if(qc_flag_any) FROM swissenergy.slf_snow_daily
+UNION ALL
+SELECT 'sfoe_reservoirs', 'silver', count(*), CAST(min(week_date) AS varchar),
+       CAST(max(week_date) AS varchar), count_if(qc_flag_any) FROM swissenergy.sfoe_reservoirs
+UNION ALL
+SELECT 'worldbank_commodities', 'silver', count(*), CAST(min("month") AS varchar),
+       CAST(max("month") AS varchar), count_if(qc_flag_any) FROM swissenergy.worldbank_commodities
+UNION ALL
+SELECT 'gold_market_weekly', 'gold', count(*), CAST(min(week_start) AS varchar),
+       CAST(max(week_start) AS varchar), CAST(NULL AS bigint) FROM swissenergy.gold_market_weekly
+UNION ALL
+SELECT 'gold_hydro_weekly', 'gold', count(*), CAST(min(week_start) AS varchar),
+       CAST(max(week_start) AS varchar), CAST(NULL AS bigint) FROM swissenergy.gold_hydro_weekly;
