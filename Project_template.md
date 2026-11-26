@@ -94,7 +94,7 @@ Energy_Data_Pipeline/
 
     Wide tables (weather, snow, reservoirs) carry row-level `qc_flag_*` plus `qc_detail` naming the failed column and check (e.g. `snow_depth_cm:range`). `sfoe_region` ∈ {Wallis, Graubuenden, Tessin, UebrigCH}; Liechtenstein stations have none. It is a canton-based approximation of the real catchments.
 *   [ ] **Open question:** identify DE_LU price `sequence` 2 (15-min series since 2018) before using it; analyses use `sequence = 1` until then.
-*   [ ] **Data caveats for analysts:** negative snow depths are sensor noise (−1..−3 cm, treat as 0) or errors (down to −97 cm, exclude) and are flagged `range`; SFOE has not published since week 2026-09-28 (source-side, the ingestion warns when > 21 days old).
+*   [ ] **Data caveats for analysts:** negative snow depths are sensor noise (−1..−3 cm, treat as 0) or errors (down to −97 cm, exclude) and are flagged `range`; SFOE moved its CSV to bfe-ogd.ch in autumn 2026 (switched 2026-11-26, data complete again; the ingestion warns when the newest week is > 21 days old).
 
 ### Phase 3: Gold Layer & Modeling
 *   [x] **Task 3.1 (built 2026-11-11; Lambda `swissenergy-silver-to-gold`, invoked by the Silver Lambda after every run that wrote rows; locally `scripts/build_gold.py`):** Write `transformations/silver_to_gold.sql` (RQ3) utilizing Athena `CREATE TABLE AS SELECT` (CTAS) to join ENTSO-E, Weather, and Reservoir data into a weekly Star Schema fact table.

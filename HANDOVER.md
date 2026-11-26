@@ -146,7 +146,7 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 5. MeteoSwiss "recent" starts **Jan 1 of the current year** → yearly historical refetch + rebuild (scheduled Jan 15).
 6. data.geo.admin.ch answers **403 AccessDenied** for missing files (treated like 404).
 7. **World Bank URL changes per release** (old links keep serving stale files) → link discovery.
-8. **SFOE source stale since week 2026-09-28** (file last modified 2026-09-29); ingestion logs a warning when > 21 days old.
+8. **SFOE moved its file** to `https://www.bfe-ogd.ch/ogd17/ogd17_fuellungsgrad_speicherseen.csv` (switched 2026-11-26); the old `uvek-gis.admin.ch` copy stopped at week 2026-09-28. Same columns. The ingestion logs a warning when the newest week is > 21 days old, which is how we caught it; if it fires again, check for another move first. From local Windows the new host can reset IPv6 connections (`curl -4` works); the Lambda is unaffected.
 9. Lambda memory cap 3008 MB → MeteoSwiss rebuild is batched by station; incremental MeteoSwiss uses only `kind=recent`.
 10. Parquet read back via awswrangler yields Arrow/nullable dtypes and tz-naive timestamps → always pass data through `silver_common.normalize()` before combining with new rows.
 11. Data quality: negative snow depth (−1..−3 cm noise → treat as 0; down to −97 cm errors → exclude) is flagged `range`; ~3 % of MeteoSwiss rows flagged overall; Swiss gas generation flat for days → persistence flags (real, not errors).

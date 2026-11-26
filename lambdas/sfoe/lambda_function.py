@@ -24,7 +24,8 @@ import ingest_utils as iu
 STALE_AFTER_DAYS = 21  # weekly statistic: warn when the newest week is > 3 weeks old
 
 LOG = iu.LOG
-DEFAULT_URL = "https://www.uvek-gis.admin.ch/BFE/ogd/17/ogd17_fuellungsgrad_speicherseen.csv"
+# BFE moved the file in autumn 2026; the old uvek-gis.admin.ch copy stopped at 2026-09-28.
+DEFAULT_URL = "https://www.bfe-ogd.ch/ogd17/ogd17_fuellungsgrad_speicherseen.csv"
 
 
 def lambda_handler(event, context):
