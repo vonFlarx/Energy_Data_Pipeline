@@ -121,6 +121,7 @@ scripts/build_gold.py               same code locally (--check-only)
 transformations/athena_schema_setup.sql  views on Gold (v_weekly_wide, v_hydro_regional_wide, v_rq2_reservoir)
 analysis/athena_io.py               read_sql(sql) -> pandas DataFrame (plain boto3, typed columns)
 analysis/rq1_winter_premium_ols.py  RQ1 OLS (national + regional models) -> analysis/output/
+analysis/rq1_robustness_and_charts.py  RQ1 robustness (2020+, excl. 2022, excl. 2021-23, vs DE/FR/IT_NORD, NW13) + charts -> analysis/rq1_results.md, analysis/charts/ (both committed)
 docs/archive/                       retired Learner Lab material (do not follow its LabRole instructions)
 ```
 
@@ -153,7 +154,7 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 ## 8. Next tasks (in order)
 1. ~~Gold weekly tables (Task 3.1)~~ built and auto-refreshed after Silver since 2026-11-11 (see §3, §4 Gold).
 2. ~~`transformations/athena_schema_setup.sql`~~ views done 2026-11-11 (see §4 Views).
-3. ~~RQ1 `analysis/rq1_winter_premium_ols.py`~~ first version 2026-11-11. Decisions (user): target `premium_vs_neighbours_eur_mwh`; all weeks with winter (Oct–Mar) interactions on every hydro and gas driver; 2022 dummy = calendar year 2022; national (TotalCH) and regional anomalies in **separate** models, never mixed. White + Newey-West (4, robustness 13). Outputs in `analysis/output/` (git-ignored). Open: charts, robustness (log gas, EUR conversion, lag choice), interpretation for the report.
+3. ~~RQ1 `analysis/rq1_winter_premium_ols.py`~~ first version 2026-11-11; robustness checks and report charts 2026-11-26 (`analysis/rq1_robustness_and_charts.py`, results in `analysis/rq1_results.md`). Decisions (user): target `premium_vs_neighbours_eur_mwh`; all weeks with winter (Oct–Mar) interactions on every hydro and gas driver; 2022 dummy = calendar year 2022; national (TotalCH) and regional anomalies in **separate** models, never mixed. White + Newey-West (4, robustness 13). Outputs in `analysis/output/` (git-ignored). Open: charts, robustness (log gas, EUR conversion, lag choice), interpretation for the report.
 4. RQ2 `analysis/rq2_reservoir_forecast.py`: lagged regression, train 2015–2023, test 2024–2026 (team discussed 2020+ for scope; pre-2020 data is available and recommended for RQ2).
 5. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
 
