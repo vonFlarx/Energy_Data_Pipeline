@@ -91,11 +91,11 @@ Two analytical and three technical questions, as presented at the midterm (29 Oc
 
 | # | Question | Method (midterm) | Key results (midterm) | Status in repo (2026-11-26) |
 |---|---|---|---|---|
-| RQ1 · analytical | To what extent do abundant hydrological resources reduce the Swiss winter premium, controlling for gas, load, and season? | Weekly OLS 2015–26, robust errors, 2022 dummy | Incremental adj. R², 95 % intervals, out-of-sample error | Done (§7.4). Incremental R², 95 % CI in `gold_rq1_effects`. `TODO` out-of-sample error not computed yet; check incremental R² is *adjusted* R² |
+| RQ1 · analytical | To what extent do abundant hydrological resources reduce the Swiss winter premium, controlling for gas, load, and season? | Weekly OLS 2015–26, robust errors, 2022 dummy | Incremental adj. R², 95 % intervals, out-of-sample error | Done (§7.4). 95 % CI in `gold_rq1_effects`; incremental adjusted R² and out-of-sample error in `analysis/rq1_validation.md` |
 | RQ2 · analytical | How accurately can early weather anomalies forecast mid-to-long-term reservoir deviations? | Lagged regression, train 2015–23, test 2024–26 | MAE per horizon; skill vs. seasonal baseline | Done (§7.4): MAE for h = 4/13/26 weeks, skill vs. climatology and reservoir-only |
-| RQ3 · technical | Which warehouse architecture best handles hourly, daily, and weekly data streams without introducing aggregation errors? | One weekly fact table vs. grain-specific facts | Consistency tests passed; queries needing special handling | Built: Silver keeps native grain, Gold has one weekly dimension and two weekly facts (market, hydro × region); 8 consistency checks per build. `TODO` write up the comparison with the alternative design and list queries needing special handling |
-| RQ4 · technical | How reliably do automated plausibility checks flag errors in uncorrected station data? | Range, step and persistence checks | Share flagged; precision on 200 manual reviews | Share flagged available (§5.3, `v_pipeline_status`). `TODO` 200 manual reviews for precision not done |
-| RQ5 · technical | What pipeline adaptations are required to seamlessly transition from 60-minute to 15-minute data ingestion without aggregate drift? | Live Swiss switch (3 Nov 2026 auction, delivery day 4 Nov); replay neighbours' Oct 2025 switch | Aggregate drift, failed runs, code changes needed | Handled in code (`resolution`, `duration_minutes`, duration-weighted means, finest resolution wins). `TODO` measure drift around the switch dates, count failed runs, list code changes |
+| RQ3 · technical | Which warehouse architecture best handles hourly, daily, and weekly data streams without introducing aggregation errors? | One weekly fact table vs. grain-specific facts | Consistency tests passed; queries needing special handling | Built: Silver keeps native grain, Gold has one weekly dimension and two weekly facts (market, hydro × region); 8 consistency checks per build. Design comparison and queries needing special handling: §6.2 |
+| RQ4 · technical | How reliably do automated plausibility checks flag errors in uncorrected station data? | Range, step and persistence checks | Share flagged; precision on 200 manual reviews | Share flagged available (§5.3, `v_pipeline_status`). Review sheet of 200 stratified flags in `docs/qc_review/`; `TODO` manual verdicts, then `python scripts/qc_review_sample.py score` |
+| RQ5 · technical | What pipeline adaptations are required to seamlessly transition from 60-minute to 15-minute data ingestion without aggregate drift? | Live Swiss switch (3 Nov 2026 auction, delivery day 4 Nov); replay neighbours' Oct 2025 switch | Aggregate drift, failed runs, code changes needed | Handled in code (`resolution`, `duration_minutes`, duration-weighted means, finest resolution wins). Drift, failed runs and code changes measured: §7.4, `analysis/rq5_results.md` |
 
 ### 1.5 Business questions (answered by the data warehouse)
 Stakeholders (personas from the midterm), each served by one layer:
@@ -109,10 +109,10 @@ Stakeholders (personas from the midterm), each served by one layer:
 | # | Persona | Question | Answer form | Data / status (2026-11-26) |
 |---|---|---|---|---|
 | BQ1 | Claudia | Which winters had the highest premium, and did snow and reservoir deficits match? | Premium vs. anomalies | `v_weekly_wide` (premium, `*_anom_*` per region); chart `rq1_fill_vs_premium.png`. `TODO` dashboard page |
-| BQ2 | Claudia | Which past years looked most like this year, and what premium followed? | Ranked comparable years | `TODO` not built: needs a similarity ranking of hydro years (e.g. distance on snow/fill anomalies per `hydro_year`) |
-| BQ3 | Reto | How does each region's reservoir level compare with its 10-year range? | This week vs. 10-year band | `gold_hydro_weekly` (`fill_end_pct` per region). `TODO` band over the last 10 years (Gold anomaly uses 2000–2020) |
-| BQ4 | Reto | How fast do precipitation anomalies reach regional reservoirs? | Lag profile per region | `TODO` not built: lagged correlation of `precip_anom` vs. `stored_change_gwh` / fill anomaly per region; RQ2 coefficients give a first hint (precipitation significant only at 26 weeks) |
-| BQ5 | Lena | How consistent is the relationship between snow, reservoir levels, and the price premium from 2015 to 2026? | Versioned Silver dataset, stability check | Silver tables via Athena with QC flags; RQ1 robustness by period (2020+, excl. 2022, excl. 2021–23) as stability check. `TODO` rolling-window or per-winter estimates |
+| BQ2 | Claudia | Which past years looked most like this year, and what premium followed? | Ranked comparable years | Built: `analysis/business_questions.py` → `gold_bq2_analog_years`, chart `bq2_analog_years.png` (§7.4) |
+| BQ3 | Reto | How does each region's reservoir level compare with its 10-year range? | This week vs. 10-year band | Built: `gold_bq3_reservoir_band` (min/mean/max of the previous 10 years per region and ISO week), chart `bq3_reservoir_band.png` (§7.4) |
+| BQ4 | Reto | How fast do precipitation anomalies reach regional reservoirs? | Lag profile per region | Built: `gold_bq4_lag_profile` (correlation of the precipitation anomaly with the storage-change anomaly 0–16 weeks later), chart `bq4_precip_lag_profile.png` (§7.4) |
+| BQ5 | Lena | How consistent is the relationship between snow, reservoir levels, and the price premium from 2015 to 2026? | Versioned Silver dataset, stability check | Silver tables via Athena with QC flags; RQ1 robustness by period (2020+, excl. 2022, excl. 2021–23) and rolling 3-year windows: `gold_bq5_rolling_effects`, chart `bq5_rolling_effects.png` (§7.4) |
 
 Layer served: Gold → BQ1–4 via dashboards; Silver → BQ5 via direct Athena queries.
 `CHECK` The midterm named Tableau as the dashboard tool; the repo now uses Power BI
@@ -138,9 +138,24 @@ status (`v_pipeline_status`).
 | World Bank Pink Sheet | Monthly gas (TTF, Henry Hub) and coal prices → fuel-price control |
 
 #### Description of the data sources
-`TODO` One paragraph per source: provider, licence/attribution ("Source: MeteoSwiss";
-SLF IMIS DOI 10.16904/envidat.406), coverage, resolution, history (ENTSO-E 2015 →, MeteoSwiss
-and SLF full record, SFOE 2000 →, World Bank 1960 →), volumes (Silver row counts, see §4).
+- **ENTSO-E Transparency Platform** (European network of transmission system operators). Day-ahead
+  prices for CH, DE_LU (DE_AT_LU before Oct 2018), FR and IT_NORD, Swiss total load and Swiss
+  generation per production type. Hourly until the 15-minute switch (DE_LU/FR Oct 2025, CH Nov
+  2026), XML via a REST API with a personal security token. History from 2015; about 0.8 M price,
+  0.1 M load and 0.6 M generation rows in Silver.
+- **MeteoSwiss Open Data** (Federal Office of Meteorology and Climatology). Daily values of all
+  ~158 SwissMetNet stations and ~142 precipitation stations: temperature, precipitation, snow
+  depth, radiation, sunshine, humidity. One CSV per station on data.geo.admin.ch (STAC), open
+  licence with attribution "Source: MeteoSwiss". Full station record, used from 1991 (WMO normal
+  1991–2020); 3.5 M rows in Silver.
+- **SLF** (WSL Institute for Snow and Avalanche Research). Daily snow depth (HS) and new snow (HN)
+  of ~200 automatic IMIS stations plus manual study plots, JSON API for the last 7 days and CSV
+  files for the history (EnviDat, DOI 10.16904/envidat.406). Used from 1991; 2.2 M rows.
+- **SFOE / BFE** (Swiss Federal Office of Energy, open data set ogd17). Weekly stored energy and
+  capacity of Swiss storage reservoirs for Valais, Graubünden, Ticino and the rest of
+  Switzerland, one CSV with the full history since 2000 (7,020 rows).
+- **World Bank Pink Sheet** (Commodity Markets). Monthly nominal USD prices of 71 commodities
+  since 1960, among them European gas (TTF), US gas and coal; one XLSX per release (51 k rows).
 
 #### Limitations
 - ENTSO-E: slow API (20–30 s/request, HTTP 599 gateway timeouts); whole CET delivery days
@@ -152,12 +167,19 @@ and SLF full record, SFOE 2000 →, World Bank 1960 →), volumes (Silver row co
 - SFOE: only 4 regions, canton-based mapping of stations is an approximation of catchments;
   weekly publication lag; file moved host in autumn 2026 (detected by staleness warning).
 - World Bank: monthly only (coarser than weekly grain), nominal USD; URL changes every release.
-- `TODO` Missing variables: cross-border flows, French nuclear availability, futures prices.
+- Missing variables: cross-border physical flows and net transfer capacities, French nuclear
+  availability, forward/futures prices, and reservoir operation decisions (pumping, exports, the
+  2022/23 winter reserve). They explain part of the premium the model leaves unexplained (§8.3).
 
 #### Data catalog
-`TODO` AWS Glue Data Catalog, database `swissenergy`. Describe table descriptions, **tags and
-owners** (`CHECK` are table parameters/tags actually set? If not, add them before submission).
-`SCREENSHOT` Glue catalog table list and one table detail page.
+AWS Glue Data Catalog, database `swissenergy` (Silver, Gold, views and model results in one
+database, distinguished by name prefix). Every table carries a description and table properties
+`owner`, `layer` (silver / gold), `source`, `refresh` and, for Gold, `grain`. Silver sets them on
+every write (`silver_common.table_parameters`); Gold sets them right after each CTAS
+(`ALTER TABLE … SET TBLPROPERTIES` in `silver_to_gold.sql`), because Gold tables are recreated on
+every build. Model result tables carry a table comment (`scripts/publish_results.py`).
+`CHECK` The properties are live only after the next deploy of the Silver and Gold Lambdas.
+`SCREENSHOT` Glue catalog table list and one table detail page with its properties.
 
 #### Schema / versioning strategy, schema evolution policy, lineage
 - Bronze is append-only, byte-for-byte; every key carries `ingest_date` and ingestion timestamp
@@ -165,10 +187,17 @@ owners** (`CHECK` are table parameters/tags actually set? If not, add them befor
 - Silver: fixed schema per table defined in code (`transformations/silver_<source>.py`); latest
   `ingested_at` wins per natural key; `source_key` column points back to the Bronze object (lineage).
 - Gold: rebuilt from Silver by CTAS on every run (`transformations/silver_to_gold.sql`).
-- Schema evolution policy: `TODO` (new columns added in parser + Glue table update; Silver can be
-  rebuilt from Bronze with `{"mode":"rebuild"}`; example: 15-min resolution switch handled via
-  `resolution` / `duration_minutes`).
-- Lineage: `TODO` describe Bronze key → `source_key` → Gold; Git history for code versions.
+- Schema evolution policy: Bronze never changes, so a source change cannot lose data. A new or
+  changed field is added in the source parser; the Silver table schema is written by awswrangler
+  together with the data and registered in Glue; when old partitions must follow, Silver is
+  rebuilt from Bronze with `{"mode": "rebuild"}`. Gold is rebuilt from Silver every day and the
+  views are recreated after each build, so new Gold columns appear without manual steps. Example:
+  the 15-minute switch needed no schema change because every row already carries `resolution`
+  and `duration_minutes`; the SFOE host move needed only a new URL.
+- Lineage: every Silver row carries `source_key` (the Bronze S3 object it came from) and
+  `ingested_at`; Gold is a deterministic function of Silver defined in one SQL file; model results
+  are written by versioned scripts. Code versions are the Git history (one pull request per
+  change), and deployments are made from `main` with `scripts/deploy_lambdas.py`.
 
 ### 2.2 Architecture
 `FIG` Overall architecture diagram: exists as `docs/architecture/architecture.png` (source
@@ -205,7 +234,10 @@ owners** (`CHECK` are table parameters/tags actually set? If not, add them befor
 | World Bank | dynamic (monthly, full snapshot) | link discovered on `worldbank.org/en/research/commodity-markets` | none | single file | XLSX |
 
 `CHECK` Static sources: station metadata (MeteoSwiss, SLF) are quasi-static. Decide how to classify.
-`TODO` Justification per source (short, refer to §2.1).
+Why each source: ENTSO-E is the only open source of all four day-ahead prices and Swiss load and
+generation; MeteoSwiss and SLF together cover weather in the valleys and snow at altitude, which
+no single network does; SFOE is the only public reservoir series for Switzerland; the World Bank
+Pink Sheet is the longest free gas price series (§2.1).
 
 ### 3.2 Pipeline design
 - Architecture: scheduled batch, one Lambda per source (`swissenergy-<source>-ingest`), triggered
@@ -220,8 +252,10 @@ owners** (`CHECK` are table parameters/tags actually set? If not, add them befor
 
 ### 3.3 Data capture & handling
 - **Schema evolution:** raw payloads stored unchanged, so a change in the source never loses data;
-  parsers adapt in Silver and Silver is rebuilt from Bronze. Example: ENTSO-E 15-min switch;
-  SFOE host move. `TODO` expand.
+  parsers adapt in Silver and Silver is rebuilt from Bronze. Examples: the ENTSO-E 15-minute
+  switch (resolution read per period, no code change needed on the day), the World Bank's new URL
+  per release (link discovery on every run) and the SFOE host move in autumn 2026 (caught by the
+  > 21-day staleness warning, fixed with a new URL, Silver rebuilt from the new Bronze files).
 - **Retries, error handling, logging:** HTTP retries with backoff on 429/5xx/599; each item in its
   own `try/except`; `finish()` raises at the end if any item failed → Lambda error metric in
   CloudWatch + EventBridge async retry (safe because Bronze is append-only); token masked in logs;
@@ -236,7 +270,12 @@ owners** (`CHECK` are table parameters/tags actually set? If not, add them befor
 
 ### 4.1 Storage layers & services
 Amazon S3 (single bucket, medallion prefixes) + Glue Data Catalog + Athena. No relational DB / vector
-DB, by design (cost, data volume < `TODO` GB). `TODO` justify vs. RDS/Redshift.
+DB, by design: the data is small (a few GB including Bronze, `CHECK` exact size), written in
+daily batches and read by a few analysts and a dashboard in Import mode. Athena on Parquet costs
+cents per month and needs no running server; RDS or Redshift would cost tens of dollars per month
+for an always-on instance, add a load step, and keep a second copy of the data without any
+benefit at this volume and concurrency. A vector database has no use case here (no text or
+embeddings).
 
 | Table | Layer | Grain | Rows (2026-11-26) | Range | QC-flagged rows |
 |---|---|---|---:|---|---:|
@@ -299,7 +338,13 @@ Step by step:
 - Duplicates: natural-key dedup, latest ingestion wins.
 - Standardization: UTC timestamps, EUR/MWh, MW / MWh, °C, mm, cm, GWh; where PT60M and PT15M
   overlap the finest resolution wins; DE_AT_LU + DE_LU combined as `DE`.
-- `TODO` Assumptions (canton ≈ catchment, reservoir row dating, monthly gas applied to all weeks).
+- Assumptions: (1) a station's canton stands for the catchment its water flows to (Valais,
+  Graubünden, Ticino, rest of CH); (2) the SFOE value dated Monday M is the stock at the end of
+  the previous week (Sunday 24:00), so Gold week W uses the row dated W + 7 days; (3) the monthly
+  gas price applies to every week whose Thursday falls in that month, and the latest month is
+  carried forward until the next release; (4) a station-week is valid with at least 5 valid days,
+  and a station's normal needs at least 10 reference years; (5) snow depth between −3 and 0 cm is
+  sensor noise for "no snow".
 
 ### 5.3 Data quality & validation
 - `TODO` Accuracy / consistency / completeness / timeliness analysis with numbers. Starting points
@@ -307,6 +352,11 @@ Step by step:
   SLF 33,063 of 2.24 M (1.5 %), ENTSO-E generation 6,879 of 612 k (1.1 %, mostly persistence on
   gas generation), prices 65 of 815 k; duplicates on natural keys = 0.
 - Gold build runs 8 verification checks and raises if one fails (`transformations/silver_to_gold.py`).
+- Precision of the checks (RQ4): a stratified random sample of 200 flagged values (MeteoSwiss 80,
+  SLF 60, ENTSO-E 60; split evenly over range / step / persistence) with the neighbouring values
+  as context is reviewed by hand (`docs/qc_review/qc_review_sample.csv`); precision = confirmed
+  errors / (errors + false alarms) per check with a 95 % Wilson interval
+  (`python scripts/qc_review_sample.py score`). `TODO` insert the result.
 - Monitoring of drift / anomalies: SFOE staleness warning, CloudWatch errors. `TODO` anything else?
   `SCREENSHOT` QC query result in Athena.
 
@@ -314,14 +364,21 @@ Step by step:
 - One module per source with a common interface `run(rebuild, ingest_dates, event)`; shared I/O in
   `silver_common.py`; QC rules declarative (`QCRule`).
 - Incremental vs full rebuild by event parameter; MeteoSwiss rebuild batched to stay under 3008 MB.
-- Idempotent deployment script. `TODO` limits (Lambda 15 min / 3 GB → Glue/Spark if volumes grow).
+- Idempotent deployment script.
+- Limits: a Lambda run may last at most 15 minutes and use at most 3,008 MB in this account; the
+  MeteoSwiss rebuild already needs batching by station. With 10× the data (hourly weather, more
+  zones) the Silver step would move to Glue (Spark) or ECS tasks, while Gold could stay in Athena,
+  which scales on its own.
 
 ---
 
 ## 6. Data Warehouse
 
 ### 6.1 Business goals and objectives
-- Goals: `TODO` (reporting on price premium and hydro situation; analytics for RQ1/RQ2).
+- Goals: (1) weekly reporting on the Swiss premium and the hydrological situation for
+  procurement and water management (BQ1–BQ4); (2) a single, quality-checked weekly table set for
+  the statistical models (RQ1, RQ2); (3) make the stitching of four institutions' data, which
+  Reto and Lena do by hand today, unnecessary.
 - Stakeholders: the three personas of §1.5 (procurement manager Claudia, cantonal water manager
   Reto, researcher Lena); BQ1–4 drive the Gold model, BQ5 the Silver layer.
 - KPIs / metrics: weekly premium vs neighbours (EUR/MWh), reservoir fill and fill anomaly (pp),
@@ -334,23 +391,56 @@ Star schema in Gold:
   hydro_year, is_complete) — hierarchy week → month → (hydro) year, winter/summer.
 - Fact `gold_market_weekly` (week): prices, premiums, load, generation per type, gas.
 - Fact `gold_hydro_weekly` (week × region): temperature, precipitation, snow, reservoirs, anomalies.
-- `TODO` Region as dimension? (currently a column; consider `dim_region`). Surrogate keys: `TODO`
-  (natural `week_start` used as key — justify or add surrogate).
+- Region is a degenerate dimension (a column in `gold_hydro_weekly`): it has five values and no
+  attributes beyond its name, so a separate `dim_region` table would add a join without
+  information. Station-to-region mapping lives in the Silver station tables.
+- Keys: the natural key `week_start` (a date) is used instead of a surrogate key. It is stable,
+  unique, human-readable and directly usable as a date axis in the dashboard; there are no
+  slowly changing dimension attributes that a surrogate key would have to version.
+
+**RQ3: one weekly fact table vs. grain-specific facts.** The sources arrive at four grains
+(15/60-minute prices and load, daily weather and snow, weekly reservoirs, monthly gas). We
+compared two designs:
+
+| | A: one wide weekly fact table | B (built): native grain in Silver, weekly facts per subject in Gold |
+|---|---|---|
+| Structure | All variables in one table, one row per week (and region) | Silver keeps each source's grain; Gold has `gold_dim_week` plus `gold_market_weekly` (week) and `gold_hydro_weekly` (week × region) |
+| Aggregation errors | High risk: mixed resolutions averaged per row, region columns repeated per market row | Each fact is aggregated once from its native grain with its own rule (duration-weighted means, station-week minimum days, end-of-week stocks) |
+| Re-aggregation | Impossible to go back to a finer grain | Silver keeps the native grain, so any other grain (daily, monthly) can be built later |
+| Query simplicity | Simplest for one model | Needs a join on `week_start`; the views `v_weekly_wide` and `v_rq2_reservoir` provide the wide shape for models and dashboard |
+
+We chose B. Consistency is tested on every build by 8 checks (no duplicate week or week × region,
+168 CH price hours in every complete week since 2015, view row counts equal Gold row counts).
+Queries that need special handling: (1) hours that exist both as PT60M and PT15M (finest
+resolution wins); (2) DE_AT_LU before and DE_LU after October 2018 (combined as `DE`); (3) the
+monthly gas price joined to weeks via the week's Thursday; (4) reservoir rows dated one week
+late (shift by 7 days); (5) ISO week 53 compared with week 52 in all climatologies; (6) regional
+averages of absolute values, which change when stations open or close (use the per-station
+anomalies instead).
 
 `FIG` Star schema diagram.
 
 ### 6.3 Architecture
-`TODO` Gold on S3 + Glue + Athena as the warehouse layer; views as semantic layer; Power BI
-(Import mode, ODBC, refresh on demand) as front end; model results as extra tables
-(`gold_rq*`). Relationships: `week_start` links `v_weekly_wide`, `gold_hydro_weekly`,
-`gold_dim_week`; `gold_rq2_predictions.target_week` → `gold_dim_week.week_start`.
+The warehouse is a lakehouse: Gold Parquet tables on S3, registered in Glue and queried with
+Athena, without a separate DWH engine. The views form the semantic layer (wide weekly table for
+the models, regional hydrology side by side, pipeline status). Model and business-question
+results are extra Gold tables (`gold_rq*`, `gold_bq*`) written by Python. Power BI Desktop is the
+front end (Athena ODBC driver, Import mode, refresh on demand with the SSO session).
+Relationships: `week_start` links `v_weekly_wide`, `gold_hydro_weekly`, `gold_dim_week` and
+`gold_bq3_reservoir_band`; `gold_rq2_predictions.target_week` → `gold_dim_week.week_start`.
 
 ### 6.4 Data preparation (ETL / ELT)
-- Why the sources support the DWH: `TODO`.
+- Why the sources support the DWH: all four subjects (prices, weather, snow, reservoirs) can be
+  brought to a common weekly grain and a common region key, and every source is public, updated
+  automatically and long enough (2015+ for prices, 1991+ for weather) for the comparisons the
+  personas ask for.
 - Extraction: from Silver Parquet via Athena (ELT inside the lake).
 - Transformation rules: see §5.2.
 - Loading strategy: **full rebuild** of Gold (~40 s) after every Silver run that wrote rows;
-  Silver itself is incremental. `TODO` justify full vs incremental load.
+  Silver itself is incremental. A full rebuild is simpler and safer than an incremental load
+  here: it takes about 40 s and a few cents, it always reflects late corrections in Silver (SLF
+  7-day window, ENTSO-E overlaps), and the anomaly baselines depend on the whole history anyway.
+  An incremental Gold load would pay off only if the build took minutes or cost noticeably.
 
 ---
 
@@ -362,11 +452,23 @@ Star schema in Gold:
 - Target audience: Claudia (hydro outlook dashboard) and Reto (regional reservoir and snow
   monitor); Lena works on Silver directly.
 - Decisions supported: fix the winter price early or wait (Claudia); how strongly and when to flag
-  supply risk (Reto). `TODO` map each dashboard page to BQ1–BQ4.
+  supply risk (Reto).
+- Pages and questions: *Premium* → BQ1 (which winters had the highest premium and matching
+  deficits); *Analog years* → BQ2 (`gold_bq2_analog_years`); *Hydrology per region* → BQ3 and BQ4
+  (`gold_bq3_reservoir_band`, `gold_bq4_lag_profile`); *Models* → RQ1 effects and BQ5 stability
+  (`gold_rq1_effects`, `gold_bq5_rolling_effects`) and RQ2 forecasts (`gold_rq2_predictions`);
+  *Data lake* → RQ4 status (`v_pipeline_status`). `CHECK` page names once the dashboard is built.
 
 ### 7.2 Theoretical model
-`TODO` Framework (e.g. Few / Tufte data-ink principles, Shneiderman "overview first, zoom and filter,
-details on demand", Munzner what–why–how). Describe how it guides the dashboard design.
+We follow Shneiderman's information-seeking mantra, "overview first, zoom and filter, then
+details on demand", and Munzner's what–why–how framework. Overview: one landing page with the
+current premium, the national fill vs. its 10-year band and the pipeline status. Zoom and
+filter: region and period slicers on every page. Details on demand: tooltips with the exact
+weekly values and model intervals. Munzner's "why" fixes the task per page (compare this year
+with past years, detect deviations, look up a value); the "how" follows from it: time on the
+x-axis, one y-axis per chart, a band for normal ranges, position and length before colour.
+Tufte's data-ink principle and Few's dashboard guidelines keep gridlines faint and colour
+reserved for meaning (blue for observed, orange for model, grey for the normal range).
 
 ### 7.3 Data warehouse visualizations
 `TODO` Power BI dashboard on Athena answering the BI questions (pages: premium, hydrology per
@@ -431,28 +533,99 @@ reserve) that the model ignores; regions approximate catchments by canton.
 Charts: `analysis/charts/rq2_forecast_vs_actual.png` (TotalCH, 13 weeks, test period),
 `analysis/charts/rq2_error_by_horizon.png` (MAE by horizon, model and region).
 
-`TODO` Interpretation in prose. BI question answers.
+**RQ1 validation (from `analysis/rq1_validation.md`).** Incremental *adjusted* R² (national
+model): hydrology 0.081, gas 0.058 (plain R² differences 0.085 and 0.059). In the regional model the
+24 hydrology terms add 0.108 R² but only 0.086 adjusted R², so the extra regional detail adds
+little beyond the national anomalies. Out of sample (trained on 2015–2023, tested on 151 weeks
+2024-01 → 2026-11) the national model has a mean absolute error of 11.2 EUR/MWh, 10 % lower than
+a seasonal benchmark (mean premium per calendar month, 12.4); RMSE 14.5 vs. 16.1. Leaving out one
+year at a time, the model beats the seasonal benchmark in 10 of 12 years; the error is largest in
+2022 (14.3 EUR/MWh) and in 2024–2026 (10–11), when the premium became much more volatile.
+
+**RQ5 (from `analysis/rq5_results.md`).** Silver shows the switches exactly where expected: IT_NORD
+from 2025-01-01, DE_LU and FR from 2025-10-01, CH from delivery day 2026-11-04 (load and generation
+are still hourly). No hour was ever published in both resolutions. A naive row average would have
+drifted after each switch by 1.6 EUR/MWh on average (up to 14.7) for DE, 0.2 (up to 1.8) for FR
+and 0.6 (up to 2.5) for CH, because a 15-minute row would count like an hour; the Gold values are
+duration-weighted and show no drift, and every complete week since September 2026 has exactly
+168 CH price hours. CloudWatch shows 8 Silver and 6 ENTSO-E errors between 2026-10-20 and
+2026-12-03, none caused by the switch: the Silver errors on 2026-11-05 were library/type errors
+during the Silver roll-out (fixed the same day), the ENTSO-E errors (2026-11-05, 2026-11-19) were
+server-side failures of the ENTSO-E API, recovered by the automatic retries. The required code
+changes were made before the switch (resolution and duration per row, resolution in the natural
+key, QC series per resolution, duration-weighted Gold, 168-hour check); no change was needed on
+the day itself.
+
+**BQ2 (Claudia), analog years.** In week 2026-11-16 Switzerland's reservoirs were 12.9 pp below
+normal, snow depth 15.3 cm below and the last 13 weeks 35 mm drier. The most similar winters were
+2015/16 (followed by a premium of +6.8 EUR/MWh for the rest of the winter), 2024/25 (+15.8) and
+2021/22 (+23.7); the average over all 11 winters with price data is +8.7. A hydrologically dry
+start therefore went with an average or higher premium, but the spread is wide, because gas
+prices (not part of the similarity) drove 2021/22.
+
+**BQ3 (Reto), 10-year range.** In the same week Switzerland's reservoirs were at 62 %, below the
+lowest value of the previous 10 years (65 %; mean 75 %). Graubünden (58 %, range 69–89 %) was
+also below its range; Valais (65 %), Ticino (51 %) and the rest of Switzerland (69 %) were inside
+their ranges but 5–20 pp below the mean. Since 2015 each region spent 23–28 % of the weeks outside
+its 10-year band.
+
+**BQ4 (Reto), lag profile.** Precipitation anomalies show up in reservoir storage in the same week
+(correlation 0.23–0.47 at lag 0, depending on region and season) and fade within one to two weeks;
+no region shows a delayed peak. In winter the effect remains significant for 1–2 weeks. Valais in
+summer is the exception (no significant correlation), consistent with its glacier- and
+snowmelt-dominated inflow. The slightly negative correlations 4–10 weeks after winter rain are
+consistent with operators releasing the extra water later.
+
+**BQ5 (Lena), stability.** On 36 rolling 3-year windows the winter effect of reservoir fill on the
+premium is negative in 35 and significant in 21; it ranged from about 0 to −0.5 EUR/MWh per pp in windows
+centred before 2022 and reached about −1.0 in the latest windows. The snow effect is negative in 35 windows but
+significant only in 10 (mostly windows centred on 2021–2024). The gas effect is the least
+stable: positive in 28 windows, significant in 12, and negative in the latest windows.
+Hydrology's direction is stable; its size, and especially the role of gas, changed after the
+energy crisis.
+
+`TODO` Interpretation in prose for RQ1/RQ2 (the BQ and RQ5 paragraphs above are draft prose).
 
 ---
 
 ## 8. Conclusions
 
 ### 8.1 Discussion of the solution
-`TODO` Advantages (serverless, ≈ 1 USD/month, reproducible from Bronze, everything as code),
-disadvantages (Lambda memory/time limits, no streaming, sandbox lease, SSO-only access),
-trade-offs (Athena CTAS vs Glue ETL, full Gold rebuild vs incremental, all stations vs selection).
+**Advantages.** Fully serverless and scheduled; about 1 USD per month; every layer is
+reproducible from the append-only Bronze layer; all infrastructure and logic is code in one
+repository, deployed by one script; quality is flagged, never silently removed.
+
+**Disadvantages.** Lambda limits (15 minutes, 3 GB) already force batching in the MeteoSwiss
+rebuild; no streaming (not needed for day-ahead prices, but it would be for intraday data); the
+sandbox account has a lease and allows only SSO access, which complicates evaluator access and
+CI/CD; the dashboard depends on a personal SSO session.
+
+**Trade-offs.** Athena CTAS instead of Glue ETL (cheaper and simpler, but SQL-only and limited to
+one statement per query); full Gold rebuild instead of incremental (simple and always
+consistent, slightly more compute); all stations instead of a selection (more data and QC work,
+but no early guess about which regions matter, and the regional analyses became possible).
 
 ### 8.2 Project outcomes
 `TODO`
 
 ### 8.3 Future work
-`TODO` Longer RQ2 test period / models with reservoir operation (prices, exports), identify DE_LU sequence 2, GitHub Actions deploy via OIDC, budget alerts,
-add cross-border flows / nuclear availability, catchment-based region mapping, what we would do
-differently.
+- Models: a longer RQ2 test period; reservoir operation as an economic decision (prices,
+  exports, the winter reserve) instead of pure hydrology; cross-border flows and French nuclear
+  availability as additional drivers of the premium.
+- Data: identify the second DE_LU price series; map stations to real catchments instead of
+  cantons; intraday or futures prices for Claudia's hedging decision.
+- Operations: GitHub Actions deployment with an OIDC role, AWS budget alerts, automated tests in CI.
+- What we would do differently: agree on the dashboard tool and the result-table layout early
+  (we ended up with two sets of RQ1 tables), and write the report chapters alongside the code.
 
 ### 8.4 GenAI declaration
-`TODO` Tools used (e.g. Claude Code, GitHub Copilot, ChatGPT, Amazon Q), where (code generation,
-debugging, documentation, report drafting — including this skeleton), and how output was reviewed.
+We used generative AI as a coding and writing assistant. **Claude Code** (Anthropic) generated
+and debugged large parts of the pipeline code (ingestion Lambdas, Silver parsers, Gold SQL,
+analysis scripts), wrote the project documentation and drafted parts of this report, including
+its skeleton. `CHECK` list the other tools each team member used (e.g. GitHub Copilot, ChatGPT,
+Amazon Q) and for what. All AI output was reviewed by a team member, run against the real AWS
+account, and checked with Athena queries and the automatic Gold checks before it was merged;
+every change went through a pull request. Responsibility for the content stays with the team.
 
 ---
 

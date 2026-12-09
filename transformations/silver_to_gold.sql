@@ -91,6 +91,14 @@ FROM (SELECT CAST(d AS date) AS week_start
                            CAST(date_trunc('week', current_date) AS date),
                            INTERVAL '7' DAY)) AS t(d));
 
+-- Glue catalog metadata (the table is recreated on every build, so set it here)
+ALTER TABLE swissenergy.gold_dim_week SET TBLPROPERTIES (
+    'comment' = 'Gold: week calendar dimension since 1990-12-31 (ISO week, UTC)',
+    'owner' = 'SwissEnergy team HSLU DLDW (Max, Stefan, Florian)',
+    'layer' = 'gold', 'grain' = 'one row per ISO week',
+    'refresh' = 'full rebuild after every Silver run (swissenergy-silver-to-gold)',
+    'source' = 'Silver tables in swissenergy, see transformations/silver_to_gold.sql');
+
 
 -- --------------------------------------------------------------------------
 -- gold_market_weekly
@@ -253,6 +261,14 @@ LEFT JOIN gen_week  g  ON g.week_start  = w.week_start
 LEFT JOIN gas_week  gw ON gw.week_start = w.week_start
 WHERE w.week_start >= DATE '2014-12-29';
 
+-- Glue catalog metadata (the table is recreated on every build, so set it here)
+ALTER TABLE swissenergy.gold_market_weekly SET TBLPROPERTIES (
+    'comment' = 'Gold: weekly day-ahead prices CH/DE/FR/IT_NORD, Swiss premium, CH load and generation, gas',
+    'owner' = 'SwissEnergy team HSLU DLDW (Max, Stefan, Florian)',
+    'layer' = 'gold', 'grain' = 'one row per ISO week',
+    'refresh' = 'full rebuild after every Silver run (swissenergy-silver-to-gold)',
+    'source' = 'Silver tables in swissenergy, see transformations/silver_to_gold.sql');
+
 
 -- --------------------------------------------------------------------------
 -- gold_hydro_weekly
@@ -391,3 +407,11 @@ LEFT JOIN reservoir rs                      -- stock at the end of the previous 
   ON rs.week_start = date_add('day', -7, w.week_start) AND rs.region = rg.region
 LEFT JOIN reservoir_clim rc
   ON rc.region = rg.region AND rc.clim_week = least(week_of_year(w.week_start), 52);
+
+-- Glue catalog metadata (the table is recreated on every build, so set it here)
+ALTER TABLE swissenergy.gold_hydro_weekly SET TBLPROPERTIES (
+    'comment' = 'Gold: weekly temperature, precipitation, snow and reservoirs per SFOE region with anomalies',
+    'owner' = 'SwissEnergy team HSLU DLDW (Max, Stefan, Florian)',
+    'layer' = 'gold', 'grain' = 'one row per ISO week and region',
+    'refresh' = 'full rebuild after every Silver run (swissenergy-silver-to-gold)',
+    'source' = 'Silver tables in swissenergy, see transformations/silver_to_gold.sql');

@@ -178,25 +178,25 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 8. **Final report** (draft `docs/report/report_draft.md`, structure = course guideline Table 4, 20 pages,
    must go into the official template). Open points found on 2026-11-26 by comparing the midterm
    presentation (29 Oct 2026) with the repo. The midterm promised these, so the report needs them:
-   - **BQ2 (Claudia):** "Which past years looked most like this year, and what premium followed?" →
+   - ~~**BQ2 (Claudia)**~~ built 2026-12-03 (`analysis/business_questions.py`, `analysis/bq_results.md`): "Which past years looked most like this year, and what premium followed?" →
      ranked comparable years. Not built; e.g. distance on snow/fill anomalies per `hydro_year`.
-   - **BQ3 (Reto):** each region's reservoir level vs. its **10-year range** (this week vs. band). Gold
+   - ~~**BQ3 (Reto)**~~ built 2026-12-03 (`gold_bq3_reservoir_band`): each region's reservoir level vs. its **10-year range** (this week vs. band). Gold
      anomalies use 2000–2020, so the 10-year band is still missing.
-   - **BQ4 (Reto):** "How fast do precipitation anomalies reach regional reservoirs?" → lag profile per
+   - ~~**BQ4 (Reto)**~~ built 2026-12-03 (`gold_bq4_lag_profile`): "How fast do precipitation anomalies reach regional reservoirs?" → lag profile per
      region. Not built; e.g. lagged correlation of `precip_anom_mm` vs. fill anomaly / `stored_change_gwh`.
-   - **BQ5 (Lena):** stability of the snow/reservoir/premium relationship 2015–2026. RQ1 period
+   - ~~**BQ5 (Lena)**~~ built 2026-12-03 (rolling 3-year windows, `gold_bq5_rolling_effects`): stability of the snow/reservoir/premium relationship 2015–2026. RQ1 period
      robustness exists; rolling-window or per-winter estimates would answer it directly.
-   - **RQ1:** out-of-sample error not computed; check that the reported incremental R² is the
+   - ~~**RQ1**~~ done 2026-12-03 (`analysis/rq1_validation.py`): out-of-sample error and adjusted incremental R²; check that the reported incremental R² is the
      **adjusted** R² the midterm promised (95 % CIs exist in `gold_rq1_effects`).
-   - **RQ3:** design comparison "one weekly fact table vs. grain-specific facts" not written up; list
+   - ~~**RQ3**~~ written 2026-12-03 (report §6.2): design comparison "one weekly fact table vs. grain-specific facts" not written up; list
      queries needing special handling (the 8 Gold checks are the consistency tests).
-   - **RQ4:** share flagged exists (`v_pipeline_status`); **precision on 200 manual reviews** not done.
-   - **RQ5 (60 → 15 min):** handled in code, but not measured: aggregate drift around the switches
+   - **RQ4:** share flagged exists (`v_pipeline_status`); review sheet of 200 stratified flags ready in `docs/qc_review/qc_review_sample.csv` (fill `verdict`: error / valid / unsure), then `python scripts/qc_review_sample.py score`. **Manual reviews still open.**
+   - ~~**RQ5 (60 → 15 min)**~~ measured 2026-12-03 (`analysis/rq5_resolution_switch.py`, `analysis/rq5_results.md`): handled in code, but not measured: aggregate drift around the switches
      (DE_LU/FR 2025-10-01, CH delivery day 2026-11-04), failed runs, list of code changes.
    - **Dashboard tool:** midterm said Tableau, repo uses Power BI; the report must explain the switch.
    - **RQ1 results stored twice** in Athena: `rq1_*` in `results/` (PR #7) and `gold_rq1_effects` in
      `gold/results/` (PR #8). Pick one for report and dashboard, drop the other.
-   - **Glue catalog:** guideline asks for tags, owners and descriptions on tables; not set yet.
+   - **Glue catalog:** owner/layer/source/refresh table properties added in code 2026-12-03 (`silver_common.table_parameters`, `ALTER TABLE … SET TBLPROPERTIES` in `silver_to_gold.sql`); **live only after deploying the Silver and Gold Lambdas**.
    - **Evaluator access:** guideline wants URL/user/password; we only have SSO and no IAM users.
      Ask the lecturers how they want access (Identity Center group or read-only role).
    - **Sandbox lease:** confirm the account survives until grading.

@@ -8,6 +8,10 @@ and writes three small tables, so the dashboard reads everything from Athena:
                            specification (EUR/MWh per unit and per SD, 95% CI)
     gold_rq2_predictions   RQ2 test-period forecasts per model, region, horizon
     gold_rq2_scores        RQ2 MAE/RMSE per model, region, horizon, training window
+    gold_bq2_analog_years  BQ2 past years ranked by similarity to this year, premium that followed
+    gold_bq3_reservoir_band  BQ3 weekly fill per region vs. min/mean/max of the previous 10 years
+    gold_bq4_lag_profile   BQ4 correlation of precipitation anomaly with storage change L weeks later
+    gold_bq5_rolling_effects  BQ5 RQ1 winter effects on rolling 3-year windows
 
 Each table is one Parquet file under s3://<bucket>/gold/results/<table>/,
 replaced on every run (DROP + CREATE EXTERNAL TABLE). The Gold Lambda never
@@ -40,7 +44,8 @@ DATABASE = "swissenergy"
 PREFIX = "gold/results"
 S3 = boto3.client("s3", region_name=REGION)
 
-DATE_COLUMNS = {"issued_week", "target_week"}
+DATE_COLUMNS = {"issued_week", "target_week", "week_start", "analog_week", "reference_week",
+                "window_start", "window_end", "window_mid"}
 # Arrow type -> Athena type (text columns are mapped to string separately)
 ATHENA_TYPES = {"int64": "bigint", "int32": "int", "double": "double", "float": "float",
                 "bool": "boolean", "date32[day]": "date"}
@@ -80,6 +85,12 @@ def main() -> int:
     preds, scores = rq2_results()
     publish(preds, "gold_rq2_predictions", "RQ2 reservoir forecasts on the 2024-2026 test period")
     publish(scores, "gold_rq2_scores", "RQ2 forecast errors per model, region, horizon and training window")
+    import business_questions as bq
+    res = bq.run()
+    publish(res["analogs"], "gold_bq2_analog_years", "BQ2 past years ranked by similarity to this year")
+    publish(res["band"], "gold_bq3_reservoir_band", "BQ3 reservoir fill vs. the previous 10 years per region")
+    publish(res["lags"], "gold_bq4_lag_profile", "BQ4 precipitation to storage-change lag profile per region")
+    publish(res["rolling"], "gold_bq5_rolling_effects", "BQ5 RQ1 winter effects on rolling 3-year windows")
     return 0
 
 
