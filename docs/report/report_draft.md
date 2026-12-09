@@ -44,7 +44,15 @@ all results backed by executable code on GitHub; screenshots wherever possible.*
 
 Quick check for evaluators: `SELECT * FROM swissenergy.v_pipeline_status` lists every Silver/Gold
 table with row count, first/last date and QC-flagged rows.
-`TODO` One example query per layer (Bronze object listing, Silver, Gold, results).
+One example per layer (run times and bytes scanned on 2026-12-09, `docs/report/report_numbers.md`):
+
+| Layer | Example | Scanned |
+|---|---|---:|
+| Bronze | `aws s3 ls s3://swissenergy-dl-353400075932/raw/sfoe/dataset=reservoir_levels/ --recursive` (raw files, no table) | – |
+| Silver | `SELECT zone, avg(price_eur_mwh) FROM swissenergy.entsoe_prices WHERE year = '2025' AND NOT qc_flag_range GROUP BY zone` | 0.29 MB |
+| Gold | `SELECT w.hydro_year, avg(m.premium_vs_neighbours_eur_mwh) FROM swissenergy.gold_market_weekly m JOIN swissenergy.gold_dim_week w USING (week_start) WHERE w.is_winter GROUP BY w.hydro_year` | 0.02 MB |
+| Gold view | `SELECT week_start, premium_vs_neighbours_eur_mwh, fill_end_anom_pp_totalch, gas_eu_usd_mmbtu FROM swissenergy.v_weekly_wide WHERE week_start >= DATE '2025-10-01'` | 0.05 MB |
+| Results | `SELECT * FROM swissenergy.gold_rq1_effects WHERE season = 'winter'` | < 0.01 MB |
 
 `CHECK` The sandbox account has a lease and may be wiped at lease end: confirm it stays alive until grading.
 
@@ -200,8 +208,7 @@ every build. Model result tables carry a table comment (`scripts/publish_results
   change), and deployments are made from `main` with `scripts/deploy_lambdas.py`.
 
 ### 2.2 Architecture
-`FIG` Overall architecture diagram: exists as `docs/architecture/architecture.png` (source
-`architecture.svg`).
+*Figure: overall architecture — `docs/architecture/architecture.png` (source `architecture.svg`).*
 
 - **Cloud infrastructure:** AWS, HSLU Innovation Sandbox account, `us-east-1`; IAM roles
   `swissenergy-lambda-role` (least privilege) and `swissenergy-transform-role`; deployed as code
@@ -247,7 +254,7 @@ Pink Sheet is the longest free gas price series (§2.1).
 - Tools: AWS Lambda, Amazon EventBridge, Amazon S3, CloudWatch Logs; shared helper
   `lambdas/common/ingest_utils.py`.
 
-`FIG` Ingestion workflow diagram (daily timeline 07:00 → 15:30 → Gold).
+*Figure: ingestion workflow — `docs/architecture/ingestion_timeline.png`.*
 `SCREENSHOT` EventBridge rules, Lambda function list, S3 `raw/` prefix structure.
 
 ### 3.3 Data capture & handling
@@ -270,28 +277,29 @@ Pink Sheet is the longest free gas price series (§2.1).
 
 ### 4.1 Storage layers & services
 Amazon S3 (single bucket, medallion prefixes) + Glue Data Catalog + Athena. No relational DB / vector
-DB, by design: the data is small (a few GB including Bronze, `CHECK` exact size), written in
+DB, by design: the data is small (1.38 GB in total on 2026-12-09, 97 % of it raw Bronze files), written in
 daily batches and read by a few analysts and a dashboard in Import mode. Athena on Parquet costs
 cents per month and needs no running server; RDS or Redshift would cost tens of dollars per month
 for an always-on instance, add a load step, and keep a second copy of the data without any
 benefit at this volume and concurrency. A vector database has no use case here (no text or
 embeddings).
 
-| Table | Layer | Grain | Rows (2026-11-26) | Range | QC-flagged rows |
+| Table | Layer | Grain | Rows (2026-12-09) | Range | QC-flagged rows |
 |---|---|---|---:|---|---:|
-| `entsoe_prices` | Silver | interval × zone × sequence | 815,266 | 2014-12-31 → 2026-11-26 | 65 |
-| `entsoe_load` | Silver | interval (CH) | 104,318 | 2015-01-01 → 2026-11-25 | 51 |
-| `entsoe_generation` | Silver | interval × type × direction | 612,045 | 2015-01-01 → 2026-11-25 | 6,879 |
-| `meteoswiss_daily` | Silver | station × day | 3,530,662 | 1991-01-01 → 2026-11-24 | 108,920 |
+| `entsoe_prices` | Silver | interval × zone × sequence | 821,986 | 2014-12-31 → 2026-12-10 | 65 |
+| `entsoe_load` | Silver | interval (CH) | 104,644 | 2015-01-01 → 2026-12-09 | 64 |
+| `entsoe_generation` | Silver | interval × type × direction | 614,001 | 2015-01-01 → 2026-12-09 | 6,879 |
+| `meteoswiss_daily` | Silver | station × day | 3,534,837 | 1991-01-01 → 2026-12-08 | 109,066 |
 | `meteoswiss_stations` | Silver | station | 300 | | |
-| `slf_snow_daily` | Silver | station × day | 2,239,492 | 1991-01-01 → 2026-11-25 | 33,063 |
+| `slf_snow_daily` | Silver | station × day | 2,242,270 | 1991-01-01 → 2026-12-09 | 33,063 |
 | `slf_stations` | Silver | station | 307 | | |
-| `sfoe_reservoirs` | Silver | week × region | 7,020 | 2000-01-03 → 2026-11-23 | 6 |
-| `worldbank_commodities` | Silver | month × commodity | 50,977 | 1960-01 → 2026-10 | 459 |
-| `gold_market_weekly` | Gold | week | 622 | 2014-12-29 → 2026-11-23 | |
-| `gold_hydro_weekly` | Gold | week × region | 9,370 | 1990-12-31 → 2026-11-23 | |
+| `sfoe_reservoirs` | Silver | week × region | 7,025 | 2000-01-03 → 2026-11-30 | 6 |
+| `worldbank_commodities` | Silver | month × commodity | 51,048 | 1960-01 → 2026-11 | 461 |
+| `gold_market_weekly` | Gold | week | 624 | 2014-12-29 → 2026-12-07 | |
+| `gold_hydro_weekly` | Gold | week × region | 9,380 | 1990-12-31 → 2026-12-07 | |
 
-Source: `SELECT * FROM swissenergy.v_pipeline_status`. `CHECK` Rerun right before submission.
+Source: `SELECT * FROM swissenergy.v_pipeline_status` (2026-12-09; `python scripts/report_numbers.py`
+regenerates all numbers in this chapter). `CHECK` Rerun right before submission.
 
 Model result tables (written by Python, not by the Gold Lambda): `gold_rq1_effects`,
 `gold_rq2_predictions`, `gold_rq2_scores` (`gold/results/`, `scripts/publish_results.py`) and
@@ -302,10 +310,24 @@ decide which one the report and dashboard use, possibly drop the other.
 ### 4.2 Data formats & optimization
 - Bronze: native format for auditability and reprocessing.
 - Silver / Gold: Parquet (columnar, compressed, typed, cheap Athena scans); partitioned by `year`
-  for time series. `TODO` numbers: storage size per layer, bytes scanned per typical query.
+  for time series.
+
+| Layer | Prefix | Objects | Size |
+|---|---|---:|---:|
+| Bronze | `raw/` | 11,667 | 1,341 MB |
+| Silver | `clean/` | 358 | 39 MB |
+| Gold | `gold/` (incl. `gold/results/`) | 11 | 1.1 MB |
+| Results (RQ1 CSV) | `results/` | 5 | 0.1 MB |
+| Total | | 12,041 | 1,381 MB |
+
+Parquet with compression shrinks the data about 34× from Bronze to Silver, and the weekly Gold
+grain another 35×. Typical queries scan well under 1 MB (§0): the dashboard query on
+`v_weekly_wide` scans 0.05 MB. Partition pruning pays off even at this size: the same 2025
+price average scans 0.29 MB with the `year` partition filter and 1.88 MB (6.5×) when the year is
+taken from the timestamp instead. At Athena's 5 USD per TB scanned, query cost is negligible.
 
 ### 4.3 Database design
-`FIG` ER diagram of the Gold star schema (see §6.2) and Silver tables with keys.
+*Figure: data model with Silver natural keys and the Gold star schema — `docs/architecture/star_schema.png`.*
 Natural keys: see `HANDOVER.md` §4 (e.g. `entsoe_prices`: timestamp_utc, zone, sequence, resolution).
 
 ---
@@ -327,7 +349,7 @@ Step by step:
 4. **Analysis** (`analysis/`): RQ1 OLS and RQ2 forecast (rolling features built in Python from
    `v_rq2_reservoir`) → results written back to S3 as Athena tables (`scripts/publish_results.py`).
 
-`FIG` Transformation flow diagram.
+*Figure: transformation flow — `docs/architecture/transformation_flow.png`.*
 
 ### 5.2 Data cleaning & preparation
 - Missing values / outliers: rows never dropped in Silver; flagged `qc_flag_missing|range|step|
@@ -347,17 +369,35 @@ Step by step:
   sensor noise for "no snow".
 
 ### 5.3 Data quality & validation
-- `TODO` Accuracy / consistency / completeness / timeliness analysis with numbers. Starting points
-  from `v_pipeline_status` (2026-11-26): MeteoSwiss 108,920 of 3.53 M rows flagged (3.1 %),
-  SLF 33,063 of 2.24 M (1.5 %), ENTSO-E generation 6,879 of 612 k (1.1 %, mostly persistence on
-  gas generation), prices 65 of 815 k; duplicates on natural keys = 0.
+Measured on 2026-12-09 (`scripts/report_numbers.py`, output in `docs/report/report_numbers.md`):
+
+| Dimension | Measure | Result |
+|---|---|---|
+| Accuracy | Share of Silver rows flagged by the QC checks | MeteoSwiss 3.09 % (109,066 of 3.53 M), SLF 1.47 % (33,063 of 2.24 M), ENTSO-E generation 1.12 % (6,879, mostly persistence on gas generation), World Bank 0.90 %, SFOE 0.09 %, load 0.06 %, prices 0.01 % |
+| Accuracy | Precision of the flags (RQ4) | `TODO` from the manual review below |
+| Consistency | Duplicate natural keys in 7 Silver and 2 Gold tables | 0 in every table |
+| Consistency | Gold build checks (8, fail the build if violated) | all passed in all 31 Gold builds logged in CloudWatch (2026-11-11 → 2026-12-09), 0 failures |
+| Completeness | Complete weeks since 2015 without 168 CH price hours | 0 of 623 (only the running week has fewer hours) |
+| Completeness | Weeks since 2015 with a missing premium or gas price | 0 of 623 |
+| Completeness | Region-weeks since 2015 with a missing reservoir fill | 2 historical (2019-06-10, Graubünden and Ticino: gap in the SFOE source) plus the newest week, which SFOE has not published yet |
+| Completeness | Region-weeks since 2015 with a missing snow / precipitation / temperature anomaly | only the running week |
+| Timeliness | Days between the newest data and the run date | ENTSO-E prices −1 (day-ahead), load and generation 0, SLF 0, MeteoSwiss 1, SFOE 9 (weekly release with about one week delay), World Bank 38 (monthly release around the 5th) |
+
+Every source is as fresh as its publisher allows; the gaps that remain sit in the sources, not in
+the pipeline.
 - Gold build runs 8 verification checks and raises if one fails (`transformations/silver_to_gold.py`).
 - Precision of the checks (RQ4): a stratified random sample of 200 flagged values (MeteoSwiss 80,
   SLF 60, ENTSO-E 60; split evenly over range / step / persistence) with the neighbouring values
   as context is reviewed by hand (`docs/qc_review/qc_review_sample.csv`); precision = confirmed
   errors / (errors + false alarms) per check with a 95 % Wilson interval
   (`python scripts/qc_review_sample.py score`). `TODO` insert the result.
-- Monitoring of drift / anomalies: SFOE staleness warning, CloudWatch errors. `TODO` anything else?
+- Monitoring of drift / anomalies: (1) the SFOE staleness warning (> 21 days without a new
+  week), which caught the SFOE host move in autumn 2026; (2) CloudWatch Lambda error metrics,
+  which turn any failed item into a visible error and an automatic retry; (3) the 8 Gold checks,
+  which stop a build that would publish duplicates or incomplete weeks; (4) `v_pipeline_status`,
+  which shows row counts, last dates and flag rates on the dashboard, so a source that stops
+  updating or suddenly gets flagged more often is visible at a glance; (5) the RQ5 analysis,
+  which compared Gold before and after the ENTSO-E 15-minute switch and found no break.
   `SCREENSHOT` QC query result in Athena.
 
 ### 5.4 Scalability & reusability
@@ -418,7 +458,7 @@ late (shift by 7 days); (5) ISO week 53 compared with week 52 in all climatologi
 averages of absolute values, which change when stations open or close (use the per-station
 anomalies instead).
 
-`FIG` Star schema diagram.
+*Figure: star schema — `docs/architecture/star_schema.png` (right half; same figure as §4.3).*
 
 ### 6.3 Architecture
 The warehouse is a lakehouse: Gold Parquet tables on S3, registered in Glue and queried with
@@ -475,26 +515,43 @@ reserved for meaning (blue for observed, orange for model, grey for the normal r
 region, RQ1, RQ2, data lake status). `SCREENSHOT` each dashboard page.
 
 ### 7.4 Answers to the business / research questions
-**RQ1 (from `analysis/rq1_results.md`):** national OLS model, weeks 2015-01-05 .. 2026-11-16,
-n = 620, R² = 0.43, Newey-West SE (4 lags). Winter effects per 1 SD on the premium vs neighbours:
+**RQ1 (published table `gold_rq1_effects`, 2026-12-09):** national OLS model, weeks
+2015-01-05 .. 2026-11-23, n = 621, R² = 0.42, Newey-West SE (4 lags). Winter effects per 1 SD on
+the premium vs neighbours:
 
-| Driver | per 1 SD (EUR/MWh) | p |
-|---|---:|---:|
-| Snow depth anomaly | −2.10 | 0.0002 |
-| Precipitation anomaly | +1.32 | 0.06 |
-| Reservoir fill anomaly | −3.28 | < 0.001 |
-| European gas price | +5.87 | < 0.001 |
+| Driver | per 1 SD (EUR/MWh) | 95 % CI | p |
+|---|---:|---|---:|
+| Snow depth anomaly | −2.14 | −3.24 … −1.04 | < 0.001 |
+| Precipitation anomaly | +1.32 | −0.07 … +2.70 | 0.06 |
+| Reservoir fill anomaly | −3.22 | −4.46 … −1.99 | < 0.001 |
+| European gas price | +5.67 | +3.17 … +8.18 | < 0.001 |
 
-Incremental R²: hydro 0.085, gas 0.059. Effects robust to 2020+, excl. 2022, excl. 2021–23,
+Incremental R²: hydro 0.085, gas 0.057. Effects robust to 2020+, excl. 2022, excl. 2021–23,
 NW 13 lags; snow effect weaker vs IT_NORD. Associations, not causal effects.
 Charts: `analysis/charts/rq1_premium_timeseries.png`, `rq1_premium_by_month.png`,
 `rq1_fill_vs_premium.png`, `rq1_effects.png`, `rq1_robustness.png`.
+`CHECK` `analysis/rq1_results.md` and the charts are still from 2026-11-26 (rerun
+`python analysis/rq1_robustness_and_charts.py` in the final week so they match this table).
 
-Reading: in winter, reservoirs fuller by 1 SD lower the premium by about 3.3 EUR/MWh and more snow
-by about 2.1 EUR/MWh, while a gas price higher by 1 SD raises it by about 5.9 EUR/MWh. Hydrology
+Reading: in winter, reservoirs fuller by 1 SD lower the premium by about 3.2 EUR/MWh and more snow
+by about 2.1 EUR/MWh, while a gas price higher by 1 SD raises it by about 5.7 EUR/MWh. Hydrology
 keeps its sign in every specification. Gas depends on the neighbour: it raises the premium over
-DE (+11.0) and FR (+12.4) and lowers it over IT_NORD (−5.8), which itself prices off gas.
-`TODO` Interpretation in prose.
+DE (+10.6) and FR (+12.1) and lowers it over IT_NORD (−5.7), which itself prices off gas.
+
+*Interpretation (draft, review).* The winter premium is not one story. Per standard deviation,
+gas moves the premium more than any single hydrological variable, but hydrology as a block
+explains more of the week-to-week variation (incremental adjusted R² 0.080 vs. 0.056 for gas).
+This matches the physical picture: in a dry winter Switzerland has less stored water to cover
+its winter deficit, imports more, and its price is set more often by the marginal plant abroad
+plus the scarcity value of the remaining water. The opposite signs of the gas effect against
+DE/FR and against northern Italy show that "the premium" depends on the reference market: where
+the neighbour runs on gas itself, a higher gas price raises the neighbour's price more than the
+Swiss one. Precipitation has the "wrong" sign but is not significant; its effect is already
+contained in the reservoir and snow variables. Two cautions limit the causal reading. First,
+reverse causality: high prices lead operators to release more water, which lowers the fill and
+produces the same negative correlation. Second, the effects are not constant over time (BQ5): the
+fill effect became stronger after 2022. The model is still useful as a description and a
+benchmark: out of sample it beats a seasonal average by about 9 %.
 
 **RQ2 (from `analysis/rq2_results.md`):** target = reservoir fill anomaly h weeks ahead (pp vs.
 the 2000–2020 mean of the same ISO week), OLS separately per region and horizon (h = 4, 13, 26),
@@ -534,13 +591,14 @@ Charts: `analysis/charts/rq2_forecast_vs_actual.png` (TotalCH, 13 weeks, test pe
 `analysis/charts/rq2_error_by_horizon.png` (MAE by horizon, model and region).
 
 **RQ1 validation (from `analysis/rq1_validation.md`).** Incremental *adjusted* R² (national
-model): hydrology 0.081, gas 0.058 (plain R² differences 0.085 and 0.059). In the regional model the
-24 hydrology terms add 0.108 R² but only 0.086 adjusted R², so the extra regional detail adds
-little beyond the national anomalies. Out of sample (trained on 2015–2023, tested on 151 weeks
-2024-01 → 2026-11) the national model has a mean absolute error of 11.2 EUR/MWh, 10 % lower than
-a seasonal benchmark (mean premium per calendar month, 12.4); RMSE 14.5 vs. 16.1. Leaving out one
-year at a time, the model beats the seasonal benchmark in 10 of 12 years; the error is largest in
-2022 (14.3 EUR/MWh) and in 2024–2026 (10–11), when the premium became much more volatile.
+model): hydrology 0.080, gas 0.056 (plain R² differences 0.085 and 0.057). In the regional model the
+24 hydrology terms add 0.107 R² but only 0.085 adjusted R², so the extra regional detail adds
+little beyond the national anomalies. Out of sample (trained on 2015–2023, tested on 152 weeks
+2024-01 → 2026-11) the national model has a mean absolute error of 11.2 EUR/MWh, 9 % lower than
+a seasonal benchmark (mean premium per calendar month, 12.3); RMSE 14.5 vs. 16.0. Leaving out one
+year at a time, the model beats the seasonal benchmark in 11 of 12 years (not in 2017); the error
+is largest in 2022 (14.1 EUR/MWh) and in 2024–2026 (10–11), when the premium became much more
+volatile.
 
 **RQ5 (from `analysis/rq5_results.md`).** Silver shows the switches exactly where expected: IT_NORD
 from 2025-01-01, DE_LU and FR from 2025-10-01, CH from delivery day 2026-11-04 (load and generation
@@ -556,17 +614,17 @@ changes were made before the switch (resolution and duration per row, resolution
 key, QC series per resolution, duration-weighted Gold, 168-hour check); no change was needed on
 the day itself.
 
-**BQ2 (Claudia), analog years.** In week 2026-11-16 Switzerland's reservoirs were 12.9 pp below
-normal, snow depth 15.3 cm below and the last 13 weeks 35 mm drier. The most similar winters were
-2015/16 (followed by a premium of +6.8 EUR/MWh for the rest of the winter), 2024/25 (+15.8) and
-2021/22 (+23.7); the average over all 11 winters with price data is +8.7. A hydrologically dry
+**BQ2 (Claudia), analog years.** In week 2026-11-23 Switzerland's reservoirs were 12.6 pp below
+normal, snow depth 12.1 cm below and the last 13 weeks 36 mm drier. The most similar winters were
+2015/16 (followed by a premium of +6.8 EUR/MWh for the rest of the winter), 2021/22 (+23.0) and
+2024/25 (+15.8); the average over all 12 winters with price data is +8.1. A hydrologically dry
 start therefore went with an average or higher premium, but the spread is wide, because gas
 prices (not part of the similarity) drove 2021/22.
 
-**BQ3 (Reto), 10-year range.** In the same week Switzerland's reservoirs were at 62 %, below the
-lowest value of the previous 10 years (65 %; mean 75 %). Graubünden (58 %, range 69–89 %) was
-also below its range; Valais (65 %), Ticino (51 %) and the rest of Switzerland (69 %) were inside
-their ranges but 5–20 pp below the mean. Since 2015 each region spent 23–28 % of the weeks outside
+**BQ3 (Reto), 10-year range.** In the same week Switzerland's reservoirs were at 59 %, below the
+lowest value of the previous 10 years (61 %; mean 72 %). Graubünden (54 %, range 65–86 %) was
+also below its range; Valais (61 %), Ticino (49 %) and the rest of Switzerland (68 %) were inside
+their ranges but 4–19 pp below the mean. Since 2015 each region spent 23–29 % of the weeks outside
 its 10-year band.
 
 **BQ4 (Reto), lag profile.** Precipitation anomalies show up in reservoir storage in the same week
@@ -584,7 +642,16 @@ stable: positive in 28 windows, significant in 12, and negative in the latest wi
 Hydrology's direction is stable; its size, and especially the role of gas, changed after the
 energy crisis.
 
-`TODO` Interpretation in prose for RQ1/RQ2 (the BQ and RQ5 paragraphs above are draft prose).
+*Synthesis (draft, review).* Read together, the answers give a consistent picture. Hydrology
+matters for the winter premium (RQ1) and its direction is stable over time (BQ5), but its size
+changed after the energy crisis. The current reservoir state carries most of the forecast signal
+(RQ2): simply carrying today's anomaly forward is almost as good as the full model at 13 weeks
+(MAE 4.9 vs. 4.6 pp), and weather adds a modest 6–11 % over that persistence benchmark, most at
+26 weeks. Precipitation reaches the reservoirs within a week or two (BQ4), so there is little
+hidden "water in the pipeline" beyond what snow depth already shows. For the coming winter this
+means: reservoirs are below their 10-year range (BQ3), the closest analog winters were followed
+by average to high premiums (BQ2), and the gas price will decide how high. On the technical side,
+the pipeline absorbed the ENTSO-E 15-minute switch without a break (RQ5).
 
 ---
 
@@ -606,7 +673,24 @@ consistent, slightly more compute); all stations instead of a selection (more da
 but no early guess about which regions matter, and the regional analyses became possible).
 
 ### 8.2 Project outcomes
-`TODO`
+*(draft, review)*
+
+- **A running data lake.** Five public sources are ingested automatically every day by five
+  Lambdas; Silver and Gold are rebuilt daily. On 2026-12-09 the lake held 1.38 GB (12,041
+  objects), about 7.4 M Silver rows and weekly Gold tables back to 1991 (weather, snow) and 2015
+  (market data), at a running cost of about 1 USD per month.
+- **Reliability shown in operation.** All 31 Gold builds logged since 2026-11-11 passed the 8
+  checks; two unannounced source changes (the SFOE host move and the ENTSO-E 15-minute switch)
+  were caught or absorbed without losing data, because Bronze keeps every raw file.
+- **Answers to the research questions.** RQ1: hydrology and gas together explain 42 % of the
+  weekly premium, with stable signs. RQ2: reservoir levels can be forecast three months ahead a
+  third better than a normal-year assumption. RQ3: the medallion design and the weekly star
+  schema served all models and the dashboard from one set of tables. RQ4: `TODO` precision from
+  the manual review. RQ5: no drift from the resolution switch.
+- **Answers for the personas.** BQ1–BQ5 are published as Gold result tables and shown in the
+  dashboard (`TODO` once built).
+- **Reproducibility.** Every number in this report comes from code in the repository, every
+  change went through a pull request, and the result tables can be rebuilt with two commands.
 
 ### 8.3 Future work
 - Models: a longer RQ2 test period; reservoir operation as an economic decision (prices,
@@ -650,8 +734,43 @@ From the midterm (numbering follows the proposal; renumber for the report):
 - [18] EPEX SPOT, "15-minute MTU in SDAC was implemented," Oct. 2025
 - [19] A. Millet, "Switzerland moves to 15 minutes: what to expect?," Oct. 2026
 
-`CHECK` [7] and [12]–[15] are missing from the midterm list (they're in the proposal).
-`TODO` AWS documentation, visualization framework.
+Methods and visualization:
+
+- [20] W. K. Newey, K. D. West, "A simple, positive semi-definite, heteroskedasticity and
+  autocorrelation consistent covariance matrix," *Econometrica* 55(3), 703–708, 1987
+- [21] E. B. Wilson, "Probable inference, the law of succession, and statistical inference,"
+  *J. American Statistical Association* 22(158), 209–212, 1927
+- [22] B. Shneiderman, "The eyes have it: a task by data type taxonomy for information
+  visualizations," *Proc. IEEE Symposium on Visual Languages*, 336–343, 1996
+- [23] T. Munzner, *Visualization Analysis and Design*, CRC Press, 2014
+- [24] E. R. Tufte, *The Visual Display of Quantitative Information*, 2nd ed., Graphics Press, 2001
+- [25] S. Few, *Information Dashboard Design*, O'Reilly, 2006
+
+AWS documentation (accessed December 2026):
+
+- [26] Amazon Athena User Guide: "Partitioning data in Athena", "CREATE TABLE AS", "Amazon Athena
+  pricing", docs.aws.amazon.com/athena
+- [27] AWS Lambda Developer Guide: "Lambda quotas", "Asynchronous invocation (retries)",
+  docs.aws.amazon.com/lambda
+- [28] Amazon EventBridge User Guide: "Creating rules that run on a schedule",
+  docs.aws.amazon.com/eventbridge
+- [29] AWS Glue Developer Guide: "AWS Glue Data Catalog", docs.aws.amazon.com/glue
+- [30] Amazon S3 User Guide, docs.aws.amazon.com/s3
+- [31] AWS SDK for pandas (awswrangler) documentation, aws-sdk-pandas.readthedocs.io
+
+`CHECK` [7] and [12]–[15] are missing from the midterm list (they're in the proposal; not in the
+repo). Renumber all references in order of first citation for the final version.
 
 ## Appendix
-`TODO` Table schemas, example queries, full robustness table.
+- **A. Table schemas.** Column lists of every Gold and result table, generated from the Glue
+  catalog: `docs/report/report_numbers.md` (section "Gold and result table schemas"). Silver
+  columns and natural keys: `HANDOVER.md` §4 and the data model figure.
+- **B. Example queries.** One per layer in §0; the QC, completeness and duplicate-key queries
+  of §5.3 are in `scripts/report_numbers.py`.
+- **C. Full RQ1 robustness table.** `analysis/rq1_results.md` (all specifications, effects per SD
+  with 95 % CI) and the published table `swissenergy.gold_rq1_effects`; validation in
+  `analysis/rq1_validation.md`.
+- **D. Figures.** `docs/architecture/` (architecture, ingestion timeline, data model,
+  transformation flow; regenerate with `python docs/architecture/make_diagrams.py`) and
+  `analysis/charts/`.
+`CHECK` For the PDF, paste A as a compact table (Gold tables only) to stay within the page limit.
