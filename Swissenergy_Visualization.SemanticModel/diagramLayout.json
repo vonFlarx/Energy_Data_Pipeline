@@ -10,7 +10,7 @@
       "nodes": [
         {
           "location": {
-            "x": 748.3559011838536,
+            "x": 748.35590118385358,
             "y": 0
           },
           "nodeIndex": "gold_dim_week",
@@ -24,7 +24,7 @@
         {
           "location": {
             "x": 299.50266461962786,
-            "y": 85.96932198157259
+            "y": 85.969321981572591
           },
           "nodeIndex": "gold_hydro_weekly",
           "nodeLineageTag": "599bd73b-d07c-4098-ab17-0d66523c30b7",
@@ -36,7 +36,7 @@
         },
         {
           "location": {
-            "x": 579.2746651779112,
+            "x": 579.27466517791117,
             "y": 357.97061939867945
           },
           "nodeIndex": "gold_rq1_effects",
@@ -49,13 +49,13 @@
         },
         {
           "location": {
-            "x": 853.4093331472388,
-            "y": 368.4266182821128
+            "x": 853.40933314723884,
+            "y": 368.42661828211283
           },
           "nodeIndex": "gold_rq2_predictions",
           "nodeLineageTag": "b0ef4941-4078-45e7-93b2-a269dcd0e66e",
           "size": {
-            "height": 396.0626534539616,
+            "height": 396.06265345396162,
             "width": 234
           },
           "zIndex": 0
@@ -94,7 +94,72 @@
           "nodeIndex": "v_weekly_wide",
           "nodeLineageTag": "93cb7716-7f19-4b54-9466-bcb9274cb274",
           "size": {
-            "height": 686.1572823434574,
+            "height": 686.15728234345738,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1747.567767231516,
+            "y": 306.24463586803722
+          },
+          "nodeIndex": "dim_region",
+          "nodeLineageTag": "4d9b5a1f-1a6a-4a0b-8be8-5b91faf45403",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2031.567767231516,
+            "y": 232.24463586803722
+          },
+          "nodeIndex": "gold_bq2_analog_years",
+          "nodeLineageTag": "4d35465e-e072-4430-9a59-41b976feb6fb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2315.567767231516,
+            "y": 232.24463586803722
+          },
+          "nodeIndex": "gold_bq3_reservoir_band",
+          "nodeLineageTag": "7129b933-8a5e-49db-a558-bbdce43ec751",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2599.567767231516,
+            "y": 232.24463586803722
+          },
+          "nodeIndex": "gold_bq4_lag_profile",
+          "nodeLineageTag": "eec75f5f-9b83-4066-9a49-73ff685f6689",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2883.567767231516,
+            "y": 232.24463586803722
+          },
+          "nodeIndex": "gold_bq5_rolling_effects",
+          "nodeLineageTag": "4754e64b-0804-4433-87b1-1d95768ca88c",
+          "size": {
+            "height": 300,
             "width": 234
           },
           "zIndex": 0

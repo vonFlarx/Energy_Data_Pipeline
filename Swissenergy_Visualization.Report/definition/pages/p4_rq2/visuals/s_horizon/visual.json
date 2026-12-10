@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "s_horizon",
   "position": {
     "x": 488,
     "y": 124,
     "z": 2000,
-    "width": 300,
     "height": 104,
+    "width": 300,
     "tabOrder": 2000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_rq2_predictions.horizon_weeks",
               "nativeQueryRef": "horizon_weeks",
+              "active": true,
               "displayName": "Weeks ahead"
             }
           ]

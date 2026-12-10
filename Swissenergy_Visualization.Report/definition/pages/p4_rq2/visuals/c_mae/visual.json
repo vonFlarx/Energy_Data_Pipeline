@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "c_mae",
   "position": {
     "x": 24,
     "y": 796,
     "z": 5000,
-    "width": 1872,
     "height": 520,
+    "width": 1872,
     "tabOrder": 5000
   },
   "visual": {
@@ -28,7 +28,27 @@
               },
               "queryRef": "gold_rq2_scores.Weeks ahead",
               "nativeQueryRef": "Weeks ahead",
+              "active": true,
               "displayName": "Weeks ahead"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_region"
+                    }
+                  },
+                  "Property": "Region name"
+                }
+              },
+              "queryRef": "dim_region.Region name",
+              "nativeQueryRef": "Region name",
+              "displayName": "Region"
             }
           ]
         },
@@ -69,25 +89,6 @@
               "displayName": "Mean absolute error (pp)"
             }
           ]
-        },
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_region"
-                    }
-                  },
-                  "Property": "Region name"
-                }
-              },
-              "queryRef": "dim_region.Region name",
-              "nativeQueryRef": "Region name",
-              "displayName": "Region"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -108,28 +109,6 @@
         ],
         "isDefaultSort": true
       }
-    },
-    "visualContainerObjects": {
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Forecast error 2024-2026 by horizon and region (lower is better)'"
-                }
-              }
-            }
-          }
-        }
-      ]
     },
     "objects": {
       "dataPoint": [
@@ -419,6 +398,28 @@
               "expr": {
                 "Literal": {
                   "Value": "5L"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecast error 2024-2026 by horizon and region (lower is better)'"
                 }
               }
             }

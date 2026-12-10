@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b_qc",
   "position": {
     "x": 24,
     "y": 676,
     "z": 5000,
-    "width": 1872,
     "height": 380,
+    "width": 1872,
     "tabOrder": 5000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "v_pipeline_status.table_name",
               "nativeQueryRef": "table_name",
+              "active": true,
               "displayName": "Table"
             }
           ]

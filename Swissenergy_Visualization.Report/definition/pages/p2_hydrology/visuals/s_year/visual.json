@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "s_year",
   "position": {
     "x": 488,
     "y": 124,
     "z": 2000,
-    "width": 520,
     "height": 104,
+    "width": 520,
     "tabOrder": 2000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_dim_week.iso_year",
               "nativeQueryRef": "iso_year",
+              "active": true,
               "displayName": "Year"
             }
           ]

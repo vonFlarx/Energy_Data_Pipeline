@@ -1,6 +1,61 @@
 table v_weekly_wide
 	lineageTag: 93cb7716-7f19-4b54-9466-bcb9274cb274
 
+	measure 'CH price' = AVERAGE(v_weekly_wide[price_ch_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: db4e2b61-1dec-4d9f-a173-107d89ac3ad5
+
+	measure 'DE price' = AVERAGE(v_weekly_wide[price_de_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: a85acbcf-916f-4367-acd9-eca2acbc9a07
+
+	measure 'FR price' = AVERAGE(v_weekly_wide[price_fr_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: e312f710-e4d5-4b99-bb2b-44a25822a5bf
+
+	measure 'IT-Nord price' = AVERAGE(v_weekly_wide[price_it_nord_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: f389a304-d151-4c97-99e3-6609feccaddd
+
+	measure 'Premium vs neighbours' = AVERAGE(v_weekly_wide[premium_vs_neighbours_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: 0d803c71-b256-47bf-b51e-e4a2240516cd
+
+	measure 'Premium vs DE' = AVERAGE(v_weekly_wide[premium_vs_de_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: c1e89f94-bc40-434c-8c62-4fbdf6fa1722
+
+	measure 'Premium vs FR' = AVERAGE(v_weekly_wide[premium_vs_fr_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: fc588c55-f7e4-4990-bb3c-927a090a01a6
+
+	measure 'Premium vs IT-Nord' = AVERAGE(v_weekly_wide[premium_vs_it_nord_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: ef2e33e4-ecae-4df3-bdb0-731fe8cf0af4
+
+	measure 'Winter premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = TRUE()))
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: b67447ab-725b-44be-ac2e-fc73f67a7241
+
+	measure 'Summer premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = FALSE()))
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: dca988af-e959-486d-95b6-9d446fbf93ab
+
+	measure 'Gas price EU' = AVERAGE(v_weekly_wide[gas_eu_usd_mmbtu])
+		formatString: 0.00
+		displayFolder: Gas (USD per mmbtu)
+		lineageTag: cd4f0dee-6a0c-4f21-ab22-6ae30d0b2c25
+
 	column week_start
 		dataType: dateTime
 		formatString: Long Date
@@ -844,61 +899,6 @@ table v_weekly_wide
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	measure 'CH price' = AVERAGE(v_weekly_wide[price_ch_eur_mwh])
-		formatString: 0.0
-		displayFolder: Prices (EUR per MWh)
-		lineageTag: db4e2b61-1dec-4d9f-a173-107d89ac3ad5
-
-	measure 'DE price' = AVERAGE(v_weekly_wide[price_de_eur_mwh])
-		formatString: 0.0
-		displayFolder: Prices (EUR per MWh)
-		lineageTag: a85acbcf-916f-4367-acd9-eca2acbc9a07
-
-	measure 'FR price' = AVERAGE(v_weekly_wide[price_fr_eur_mwh])
-		formatString: 0.0
-		displayFolder: Prices (EUR per MWh)
-		lineageTag: e312f710-e4d5-4b99-bb2b-44a25822a5bf
-
-	measure 'IT-Nord price' = AVERAGE(v_weekly_wide[price_it_nord_eur_mwh])
-		formatString: 0.0
-		displayFolder: Prices (EUR per MWh)
-		lineageTag: f389a304-d151-4c97-99e3-6609feccaddd
-
-	measure 'Premium vs neighbours' = AVERAGE(v_weekly_wide[premium_vs_neighbours_eur_mwh])
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: 0d803c71-b256-47bf-b51e-e4a2240516cd
-
-	measure 'Premium vs DE' = AVERAGE(v_weekly_wide[premium_vs_de_eur_mwh])
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: c1e89f94-bc40-434c-8c62-4fbdf6fa1722
-
-	measure 'Premium vs FR' = AVERAGE(v_weekly_wide[premium_vs_fr_eur_mwh])
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: fc588c55-f7e4-4990-bb3c-927a090a01a6
-
-	measure 'Premium vs IT-Nord' = AVERAGE(v_weekly_wide[premium_vs_it_nord_eur_mwh])
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: ef2e33e4-ecae-4df3-bdb0-731fe8cf0af4
-
-	measure 'Winter premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = TRUE()))
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: b67447ab-725b-44be-ac2e-fc73f67a7241
-
-	measure 'Summer premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = FALSE()))
-		formatString: 0.0
-		displayFolder: Premium (EUR per MWh)
-		lineageTag: dca988af-e959-486d-95b6-9d446fbf93ab
-
-	measure 'Gas price EU' = AVERAGE(v_weekly_wide[gas_eu_usd_mmbtu])
-		formatString: 0.00
-		displayFolder: Gas (USD per mmbtu)
-		lineageTag: cd4f0dee-6a0c-4f21-ab22-6ae30d0b2c25
-
 	partition v_weekly_wide = m
 		mode: import
 		source =
@@ -909,4 +909,6 @@ table v_weekly_wide
 				    v_weekly_wide_Table = swissenergy_Schema{[Name="v_weekly_wide",Kind="Table"]}[Data]
 				in
 				    v_weekly_wide_Table
+
+	annotation PBI_ResultType = Table
 

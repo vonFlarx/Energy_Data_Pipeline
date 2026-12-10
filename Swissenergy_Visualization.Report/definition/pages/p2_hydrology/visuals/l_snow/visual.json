@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "l_snow",
   "position": {
     "x": 24,
     "y": 676,
     "z": 7000,
-    "width": 924,
     "height": 380,
+    "width": 924,
     "tabOrder": 7000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_dim_week.week_start",
               "nativeQueryRef": "week_start",
+              "active": true,
               "displayName": "Week"
             }
           ]

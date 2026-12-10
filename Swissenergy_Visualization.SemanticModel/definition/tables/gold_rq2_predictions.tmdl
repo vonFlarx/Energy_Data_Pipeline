@@ -1,6 +1,46 @@
 table gold_rq2_predictions
 	lineageTag: b0ef4941-4078-45e7-93b2-a269dcd0e66e
 
+	measure 'Actual fill' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
+			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[actual_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
+		formatString: 0.0
+		displayFolder: RQ2 forecast (fill %)
+		lineageTag: db3ca7b2-a105-456f-8c87-fc09ae6612d3
+
+	measure 'Forecast weather model' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
+			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[weather_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
+		formatString: 0.0
+		displayFolder: RQ2 forecast (fill %)
+		lineageTag: df6ac68c-d080-40ae-b2ca-0a7413636ddc
+
+	measure 'Forecast reservoir model' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
+			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[reservoir_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
+		formatString: 0.0
+		displayFolder: RQ2 forecast (fill %)
+		lineageTag: 4e35c66d-9175-49d9-97a1-dac59c9c1c1d
+
+	measure 'Forecast persistence' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
+			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[persistence_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
+		formatString: 0.0
+		displayFolder: RQ2 forecast (fill %)
+		lineageTag: fc7e1ec1-e825-434c-b3c9-4d2f67b0f6ec
+
+	measure 'Forecast normal year' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
+			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[climatology_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
+		formatString: 0.0
+		displayFolder: RQ2 forecast (fill %)
+		lineageTag: 09a8c178-350c-49ca-85e3-3fc5c84a2c33
+
 	column region
 		dataType: string
 		lineageTag: 91317088-a21d-433f-8053-2708ced05938
@@ -90,46 +130,6 @@ table gold_rq2_predictions
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	measure 'Actual fill' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
-			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[actual_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
-		formatString: 0.0
-		displayFolder: RQ2 forecast (fill %)
-		lineageTag: db3ca7b2-a105-456f-8c87-fc09ae6612d3
-
-	measure 'Forecast weather model' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
-			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[weather_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
-		formatString: 0.0
-		displayFolder: RQ2 forecast (fill %)
-		lineageTag: df6ac68c-d080-40ae-b2ca-0a7413636ddc
-
-	measure 'Forecast reservoir model' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
-			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[reservoir_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
-		formatString: 0.0
-		displayFolder: RQ2 forecast (fill %)
-		lineageTag: 4e35c66d-9175-49d9-97a1-dac59c9c1c1d
-
-	measure 'Forecast persistence' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
-			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[persistence_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
-		formatString: 0.0
-		displayFolder: RQ2 forecast (fill %)
-		lineageTag: fc7e1ec1-e825-434c-b3c9-4d2f67b0f6ec
-
-	measure 'Forecast normal year' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _h = IF(HASONEVALUE(gold_rq2_predictions[horizon_weeks]), VALUES(gold_rq2_predictions[horizon_weeks]), 13)
-			RETURN CALCULATE(AVERAGE(gold_rq2_predictions[climatology_pct]), dim_region[region] = _r, gold_rq2_predictions[horizon_weeks] = _h)
-		formatString: 0.0
-		displayFolder: RQ2 forecast (fill %)
-		lineageTag: 09a8c178-350c-49ca-85e3-3fc5c84a2c33
-
 	partition gold_rq2_predictions = m
 		mode: import
 		source =
@@ -140,4 +140,6 @@ table gold_rq2_predictions
 				    gold_rq2_predictions_Table = swissenergy_Schema{[Name="gold_rq2_predictions",Kind="Table"]}[Data]
 				in
 				    gold_rq2_predictions_Table
+
+	annotation PBI_ResultType = Table
 

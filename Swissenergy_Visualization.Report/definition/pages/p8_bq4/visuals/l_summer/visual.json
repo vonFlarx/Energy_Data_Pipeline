@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "l_summer",
   "position": {
     "x": 24,
     "y": 124,
     "z": 1000,
-    "width": 924,
     "height": 932,
+    "width": 924,
     "tabOrder": 1000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_bq4_lag_profile.lag_weeks",
               "nativeQueryRef": "lag_weeks",
+              "active": true,
               "displayName": "Weeks after the rain anomaly"
             }
           ]

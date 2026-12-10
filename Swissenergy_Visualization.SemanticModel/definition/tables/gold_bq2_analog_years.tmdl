@@ -1,6 +1,45 @@
 table gold_bq2_analog_years
 	lineageTag: 4d35465e-e072-4430-9a59-41b976feb6fb
 
+	measure 'Analog distance' = AVERAGE(gold_bq2_analog_years[distance])
+		formatString: 0.00
+		displayFolder: BQ2 analog years
+		lineageTag: d26dce96-e4f3-4324-8897-f0f8c9dc5159
+
+	measure 'Analog premium rest of winter' = AVERAGE(gold_bq2_analog_years[premium_rest_of_winter])
+		formatString: +0.0;-0.0;0.0
+		displayFolder: BQ2 analog years
+		lineageTag: 14a72c56-1c5f-4749-a44a-e6afbd4421e3
+
+	measure 'This year fill anomaly' = MAX(gold_bq2_analog_years[reference_fill_anom])
+		formatString: +0.0 pp;-0.0 pp;0.0 pp
+		displayFolder: BQ2 analog years
+		lineageTag: 5518f4e6-30cc-4650-86c6-7e09dc543954
+
+	measure 'This year snow anomaly' = MAX(gold_bq2_analog_years[reference_snow_anom_4w])
+		formatString: +0.0 cm;-0.0 cm;0.0 cm
+		displayFolder: BQ2 analog years
+		lineageTag: 3e8612c8-6bd0-4973-8d3b-e5cb00f254d9
+
+	measure 'This year precipitation anomaly' = MAX(gold_bq2_analog_years[reference_precip_anom_13w])
+		formatString: +0 mm;-0 mm;0 mm
+		displayFolder: BQ2 analog years
+		lineageTag: 3fe31e5d-e488-4223-80e6-ea9eb0a09a77
+
+	measure 'Analog reference week' = MAX(gold_bq2_analog_years[reference_week])
+		formatString: dd mmm yyyy
+		displayFolder: BQ2 analog years
+		lineageTag: 55f075a5-2604-4005-8350-7d0809a44c61
+
+	measure 'Premium of 3 closest winters' =
+			AVERAGEX(
+			    TOPN(3, FILTER(ALL(gold_bq2_analog_years), NOT ISBLANK(gold_bq2_analog_years[premium_rest_of_winter])),
+			        gold_bq2_analog_years[distance], ASC),
+			    gold_bq2_analog_years[premium_rest_of_winter])
+		formatString: +0.0;-0.0;0.0
+		displayFolder: BQ2 analog years
+		lineageTag: 6e17d4d6-c516-457b-8bb4-dc0b5dd1a884
+
 	column rank
 		dataType: int64
 		formatString: 0
@@ -87,54 +126,15 @@ table gold_bq2_analog_years
 		summarizeBy: none
 		sourceColumn: reference_precip_anom_13w
 
-	column 'Winter' = FORMAT(gold_bq2_analog_years[hydro_year] - 1, "0") & "/" & RIGHT(FORMAT(gold_bq2_analog_years[hydro_year], "0"), 2)
+	column Winter = FORMAT(gold_bq2_analog_years[hydro_year] - 1, "0") & "/" & RIGHT(FORMAT(gold_bq2_analog_years[hydro_year], "0"), 2)
 		dataType: string
 		lineageTag: 61545a9a-a72a-4e36-a387-6b598812b303
 		summarizeBy: none
 
-	column 'Group' = IF(gold_bq2_analog_years[rank] <= 5, "5 closest analogs", "Other years")
+	column Group = IF(gold_bq2_analog_years[rank] <= 5, "5 closest analogs", "Other years")
 		dataType: string
 		lineageTag: 07875875-e52c-4750-b9be-ea44a4b25bd7
 		summarizeBy: none
-
-	measure 'Analog distance' = AVERAGE(gold_bq2_analog_years[distance])
-		formatString: 0.00
-		displayFolder: BQ2 analog years
-		lineageTag: d26dce96-e4f3-4324-8897-f0f8c9dc5159
-
-	measure 'Analog premium rest of winter' = AVERAGE(gold_bq2_analog_years[premium_rest_of_winter])
-		formatString: +0.0;-0.0;0.0
-		displayFolder: BQ2 analog years
-		lineageTag: 14a72c56-1c5f-4749-a44a-e6afbd4421e3
-
-	measure 'This year fill anomaly' = MAX(gold_bq2_analog_years[reference_fill_anom])
-		formatString: +0.0 pp;-0.0 pp;0.0 pp
-		displayFolder: BQ2 analog years
-		lineageTag: 5518f4e6-30cc-4650-86c6-7e09dc543954
-
-	measure 'This year snow anomaly' = MAX(gold_bq2_analog_years[reference_snow_anom_4w])
-		formatString: +0.0 cm;-0.0 cm;0.0 cm
-		displayFolder: BQ2 analog years
-		lineageTag: 3e8612c8-6bd0-4973-8d3b-e5cb00f254d9
-
-	measure 'This year precipitation anomaly' = MAX(gold_bq2_analog_years[reference_precip_anom_13w])
-		formatString: +0 mm;-0 mm;0 mm
-		displayFolder: BQ2 analog years
-		lineageTag: 3fe31e5d-e488-4223-80e6-ea9eb0a09a77
-
-	measure 'Analog reference week' = MAX(gold_bq2_analog_years[reference_week])
-		formatString: dd mmm yyyy
-		displayFolder: BQ2 analog years
-		lineageTag: 55f075a5-2604-4005-8350-7d0809a44c61
-
-	measure 'Premium of 3 closest winters' =
-			AVERAGEX(
-			    TOPN(3, FILTER(ALL(gold_bq2_analog_years), NOT ISBLANK(gold_bq2_analog_years[premium_rest_of_winter])),
-			        gold_bq2_analog_years[distance], ASC),
-			    gold_bq2_analog_years[premium_rest_of_winter])
-		formatString: +0.0;-0.0;0.0
-		displayFolder: BQ2 analog years
-		lineageTag: 6e17d4d6-c516-457b-8bb4-dc0b5dd1a884
 
 	partition gold_bq2_analog_years = m
 		mode: import
@@ -146,4 +146,6 @@ table gold_bq2_analog_years
 				    gold_bq2_analog_years_Table = swissenergy_Schema{[Name="gold_bq2_analog_years",Kind="Table"]}[Data]
 				in
 				    gold_bq2_analog_years_Table
+
+	annotation PBI_ResultType = Table
 

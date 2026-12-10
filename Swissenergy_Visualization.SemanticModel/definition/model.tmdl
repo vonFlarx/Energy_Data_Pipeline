@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["v_weekly_wide","gold_hydro_weekly","gold_dim_week","gold_rq1_effects","gold_rq2_predictions","gold_rq2_scores","v_pipeline_status"]
+annotation PBI_QueryOrder = ["v_weekly_wide","gold_hydro_weekly","gold_dim_week","gold_rq1_effects","gold_rq2_predictions","gold_rq2_scores","v_pipeline_status","gold_bq5_rolling_effects","gold_bq4_lag_profile","gold_bq3_reservoir_band","gold_bq2_analog_years"]
 
 annotation PBI_ProTooling = ["DevMode"]
 

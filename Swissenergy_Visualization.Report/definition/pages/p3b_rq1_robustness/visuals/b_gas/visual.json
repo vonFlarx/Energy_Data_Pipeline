@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b_gas",
   "position": {
     "x": 1288,
     "y": 136,
     "z": 3000,
-    "width": 608,
     "height": 440,
+    "width": 608,
     "tabOrder": 3000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_rq1_effects.Specification name",
               "nativeQueryRef": "Specification name",
+              "active": true,
               "displayName": "Model variant"
             }
           ]

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b_regions",
   "position": {
     "x": 1376,
     "y": 252,
     "z": 7000,
-    "width": 520,
     "height": 630,
+    "width": 520,
     "tabOrder": 7000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_bq3_reservoir_band.Region name",
               "nativeQueryRef": "Region name",
+              "active": true,
               "displayName": "Region"
             }
           ]
