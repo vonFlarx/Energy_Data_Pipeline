@@ -102,7 +102,7 @@ Two analytical and three technical questions, as presented at the midterm (29 Oc
 | RQ1 · analytical | To what extent do abundant hydrological resources reduce the Swiss winter premium, controlling for gas, load, and season? | Weekly OLS 2015–26, robust errors, 2022 dummy | Incremental adj. R², 95 % intervals, out-of-sample error | Done (§7.4). 95 % CI in `gold_rq1_effects`; incremental adjusted R² and out-of-sample error in `analysis/rq1_validation.md` |
 | RQ2 · analytical | How accurately can early weather anomalies forecast mid-to-long-term reservoir deviations? | Lagged regression, train 2015–23, test 2024–26 | MAE per horizon; skill vs. seasonal baseline | Done (§7.4): MAE for h = 4/13/26 weeks, skill vs. climatology and reservoir-only |
 | RQ3 · technical | Which warehouse architecture best handles hourly, daily, and weekly data streams without introducing aggregation errors? | One weekly fact table vs. grain-specific facts | Consistency tests passed; queries needing special handling | Built: Silver keeps native grain, Gold has one weekly dimension and two weekly facts (market, hydro × region); 8 consistency checks per build. Design comparison and queries needing special handling: §6.2 |
-| RQ4 · technical | How reliably do automated plausibility checks flag errors in uncorrected station data? | Range, step and persistence checks | Share flagged; precision on 200 manual reviews | Share flagged available (§5.3, `v_pipeline_status`). Review sheet of 200 stratified flags in `docs/qc_review/`; `TODO` manual verdicts, then `python scripts/qc_review_sample.py score` |
+| RQ4 · technical | How reliably do automated plausibility checks flag errors in uncorrected station data? | Range, step and persistence checks | Share flagged; precision on 200 manual reviews | Done: 200 flags reviewed. Precision 78 % for the whole lake (range 100 %, persistence 60 %, step 44 %), §5.3 and §7.4 |
 | RQ5 · technical | What pipeline adaptations are required to seamlessly transition from 60-minute to 15-minute data ingestion without aggregate drift? | Live Swiss switch (3 Nov 2026 auction, delivery day 4 Nov); replay neighbours' Oct 2025 switch | Aggregate drift, failed runs, code changes needed | Handled in code (`resolution`, `duration_minutes`, duration-weighted means, finest resolution wins). Drift, failed runs and code changes measured: §7.4, `analysis/rq5_results.md` |
 
 ### 1.5 Business questions (answered by the data warehouse)
@@ -374,7 +374,7 @@ Measured on 2026-12-09 (`scripts/report_numbers.py`, output in `docs/report/repo
 | Dimension | Measure | Result |
 |---|---|---|
 | Accuracy | Share of Silver rows flagged by the QC checks | MeteoSwiss 3.09 % (109,066 of 3.53 M), SLF 1.47 % (33,063 of 2.24 M), ENTSO-E generation 1.12 % (6,879, mostly persistence on gas generation), World Bank 0.90 %, SFOE 0.09 %, load 0.06 %, prices 0.01 % |
-| Accuracy | Precision of the flags (RQ4) | `TODO` from the manual review below |
+| Accuracy | Precision of the flags (RQ4) | 78 % of all flags are real errors (95 % CI 74–83 %); range 100 %, persistence 60 %, step 44 % (details below) |
 | Consistency | Duplicate natural keys in 7 Silver and 2 Gold tables | 0 in every table |
 | Consistency | Gold build checks (8, fail the build if violated) | all passed in all 31 Gold builds logged in CloudWatch (2026-11-11 → 2026-12-09), 0 failures |
 | Completeness | Complete weeks since 2015 without 168 CH price hours | 0 of 623 (only the running week has fewer hours) |
@@ -387,10 +387,23 @@ Every source is as fresh as its publisher allows; the gaps that remain sit in th
 the pipeline.
 - Gold build runs 8 verification checks and raises if one fails (`transformations/silver_to_gold.py`).
 - Precision of the checks (RQ4): a stratified random sample of 200 flagged values (MeteoSwiss 80,
-  SLF 60, ENTSO-E 60; split evenly over range / step / persistence) with the neighbouring values
-  as context is reviewed by hand (`docs/qc_review/qc_review_sample.csv`); precision = confirmed
-  errors / (errors + false alarms) per check with a 95 % Wilson interval
-  (`python scripts/qc_review_sample.py score`). `TODO` insert the result.
+  SLF 60, ENTSO-E 60; split evenly over range / step / persistence) was reviewed by hand with the
+  three values before and after as context (`docs/qc_review/qc_review_sample.csv`). Each flag was
+  judged `error` (the value is wrong) or `valid` (false alarm); no row needed `unsure`. Precision =
+  errors / (errors + valid). Because the sample has fixed sizes per table × check, the precision
+  for the whole lake weights each stratum by its real number of flags in Silver
+  (`python scripts/qc_review_sample.py score` → `docs/qc_review/qc_review_results.md`):
+
+  | Check | Reviewed | Precision in the sample | Flags in Silver | Precision, whole lake (95 % CI) |
+  |---|---:|---:|---:|---|
+  | Range | 52 | 100 % | 16,264 | 100 % (92–100 %) |
+  | Step | 56 | 45 % | 451 | 44 % (29–59 %) |
+  | Persistence | 92 | 57 % | 18,703 | 60 % (55–66 %) |
+  | All | 200 | 64 % | 35,418 | **78 % (74–83 %)** |
+
+  Review rule agreed by the team: a snow depth that stays exactly the same (and not 0) for three
+  weeks or more counts as a stuck sensor (`error`), because real snow settles or melts; 36 rows
+  were judged this way.
 - Monitoring of drift / anomalies: (1) the SFOE staleness warning (> 21 days without a new
   week), which caught the SFOE host move in autumn 2026; (2) CloudWatch Lambda error metrics,
   which turn any failed item into a visible error and an automatic retry; (3) the 8 Gold checks,
@@ -600,6 +613,23 @@ year at a time, the model beats the seasonal benchmark in 11 of 12 years (not in
 is largest in 2022 (14.1 EUR/MWh) and in 2024–2026 (10–11), when the premium became much more
 volatile.
 
+**RQ4 (from `docs/qc_review/qc_review_results.md`).** About four out of five flags point at a
+real error (78 %, 95 % CI 74–83 %), so the checks are reliable enough to keep flagged values out
+of Gold automatically. The three checks behave very differently. The **range check** was right
+every time (52 of 52): every value outside the physical limits, mostly negative snow depths and
+impossible temperatures, was a real error. The **step check** is right in under half of the
+cases (44 %), for a structural reason: a one-day spike is flagged twice, once on the spike and
+once on the correct value where the series returns to normal, so about half its flags fall on
+good data. The **persistence check** is right in 60 % of the flags, and its false alarms have one
+cause: true zeros. All 30 sampled generation flags were 0 MW of Swiss gas or wind generation, and
+all 7 price flags were zero prices during solar surpluses; the snow and precipitation rules
+already exempt 0, the generation and price rules do not. Two simple changes would raise precision
+without losing real errors: exempt 0 from the persistence check for generation and prices (this
+alone removes 6,879 false alarms and raises the whole-lake precision above 95 %), and flag only
+the spike, not the return, in the step check. Limitations: one reviewer judged all 200 rows, so
+there is no inter-rater agreement; recall (errors the checks miss) was not measured, because
+that would need a review of unflagged values.
+
 **RQ5 (from `analysis/rq5_results.md`).** Silver shows the switches exactly where expected: IT_NORD
 from 2025-01-01, DE_LU and FR from 2025-10-01, CH from delivery day 2026-11-04 (load and generation
 are still hourly). No hour was ever published in both resolutions. A naive row average would have
@@ -685,8 +715,9 @@ but no early guess about which regions matter, and the regional analyses became 
 - **Answers to the research questions.** RQ1: hydrology and gas together explain 42 % of the
   weekly premium, with stable signs. RQ2: reservoir levels can be forecast three months ahead a
   third better than a normal-year assumption. RQ3: the medallion design and the weekly star
-  schema served all models and the dashboard from one set of tables. RQ4: `TODO` precision from
-  the manual review. RQ5: no drift from the resolution switch.
+  schema served all models and the dashboard from one set of tables. RQ4: 78 % of all QC flags
+  are real errors; the range check is always right, the persistence check needs one fix.
+  RQ5: no drift from the resolution switch.
 - **Answers for the personas.** BQ1–BQ5 are published as Gold result tables and shown in the
   dashboard (`TODO` once built).
 - **Reproducibility.** Every number in this report comes from code in the repository, every
@@ -698,6 +729,9 @@ but no early guess about which regions matter, and the regional analyses became 
   availability as additional drivers of the premium.
 - Data: identify the second DE_LU price series; map stations to real catchments instead of
   cantons; intraday or futures prices for Claudia's hedging decision.
+- Data quality (from RQ4): exempt 0 from the persistence check for generation and prices; flag
+  only the spike in the step check, not the return to normal; measure recall on a sample of
+  unflagged values; a second reviewer for inter-rater agreement.
 - Operations: GitHub Actions deployment with an OIDC role, AWS budget alerts, automated tests in CI.
 - What we would do differently: agree on the dashboard tool and the result-table layout early
   (we ended up with two sets of RQ1 tables), and write the report chapters alongside the code.

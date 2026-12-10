@@ -164,7 +164,37 @@ def wilson(k: int, n: int) -> tuple[float, float]:
     d = 1 + z * z / n
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return c - h, c + h
+    return max(0.0, c - h), min(1.0, c + h)  # clamp float noise (avoids "-0%")
+
+
+def weighted(done: pd.DataFrame) -> list[str]:
+    """Precision for the whole lake: the sample has fixed sizes per table x check, so each
+    stratum's precision is weighted by its real number of flags in Silver (Athena).
+    Normal-approximation 95 % interval of a stratified estimate, with Agresti-Coull
+    shares in the variance so strata at 0 % or 100 % still count as uncertain."""
+    sql = " UNION ALL ".join(
+        f"SELECT '{t}' AS tbl, count_if(qc_flag_range) AS range, count_if(qc_flag_step) AS step, "
+        f"count_if(qc_flag_persistence) AS persistence FROM swissenergy.{t}" for t in TABLES)
+    try:
+        counts = read_sql(sql).set_index("tbl")
+    except Exception as e:  # no SSO session: keep the sample table, skip the weighting
+        return ["", f"Lake-weighted precision skipped (Athena not reachable: {str(e)[:80]})."]
+    rows = []
+    for (t, c), g in done.groupby(["table", "check"]):
+        e, v = (g["verdict"] == "error").sum(), (g["verdict"] == "valid").sum()
+        if e + v:
+            rows.append({"check": c, "N": int(counts.loc[t, c]), "n": e + v, "p": e / (e + v),
+                         "p_var": (e + 2) / (e + v + 4)})  # Agresti-Coull: no zero variance at 0 % / 100 %
+    w = pd.DataFrame(rows)
+    out = ["", "## Precision for the whole lake (weighted by the number of flags per table x check)", "",
+           "| Group | Flags in Silver | Precision | 95 % interval |", "|---|---:|---:|---|"]
+    for name, g in [("All", w)] + [(f"check: {c}", w[w["check"] == c]) for c in CHECKS]:
+        share = g["N"] / g["N"].sum()
+        p = (share * g["p"]).sum()
+        se = math.sqrt((share ** 2 * g["p_var"] * (1 - g["p_var"]) / (g["n"] + 4)).sum())
+        out.append(f"| {name} | {g['N'].sum():,} | {p:.0%} | "
+                   f"{max(0.0, p - 1.96 * se):.0%}-{min(1.0, p + 1.96 * se):.0%} |")
+    return out
 
 
 def score() -> str:
@@ -188,6 +218,7 @@ def score() -> str:
         prec = f"{e / (e + v):.0%}" if e + v else "n/a"
         L.append(f"| {name} | {len(g)} | {e} | {v} | {u} | {prec} | "
                  + (f"{lo:.0%}-{hi:.0%}" if e + v else "n/a") + " |")
+    L += weighted(done)
     text = "\n".join(L) + "\n"
     REPORT.write_text(text, encoding="utf-8")
     return text
