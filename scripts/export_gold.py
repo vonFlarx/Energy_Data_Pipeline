@@ -110,6 +110,11 @@ def main() -> int:
         preds, scores = rq2_results()
         write(preds, "rq2_predictions")
         write(scores, "rq2_scores")
+        import business_questions as bq
+        res = bq.run()
+        for key, name in (("analogs", "bq2_analog_years"), ("band", "bq3_reservoir_band"),
+                          ("lags", "bq4_lag_profile"), ("rolling", "bq5_rolling_effects")):
+            write(res[key], name)
     return 0
 
 

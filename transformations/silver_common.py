@@ -106,12 +106,28 @@ def to_naive_utc(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+# Glue catalog metadata on every Silver table (owner, layer, source, refresh),
+# visible as table properties in the Glue console and in SHOW TBLPROPERTIES.
+OWNER = "SwissEnergy team HSLU DLDW (Max, Stefan, Florian)"
+SOURCE_BY_PREFIX = {"entsoe": "ENTSO-E Transparency Platform", "meteoswiss": "MeteoSwiss Open Data",
+                    "slf": "SLF / EnviDat (IMIS, study plots)", "sfoe": "SFOE / BFE ogd17",
+                    "worldbank": "World Bank Pink Sheet"}
+
+
+def table_parameters(table: str) -> dict:
+    source = SOURCE_BY_PREFIX.get(table.split("_", 1)[0], "")
+    return {"owner": OWNER, "layer": "silver", "source": source,
+            "refresh": "incremental, daily 15:30 UTC (swissenergy-bronze-to-silver)",
+            "quality": "rows never dropped; qc_flag_* columns mark suspicious values"}
+
+
 def write_table(df: pd.DataFrame, table: str, mode: str, description: str,
                 partition_cols: list[str] | None = None, dtype: dict | None = None) -> None:
     wr.s3.to_parquet(
         df=to_naive_utc(df), path=table_path(table), dataset=True, mode=mode,
         partition_cols=partition_cols, database=DATABASE, table=table, dtype=dtype,
-        compression="snappy", glue_table_settings={"description": description},
+        compression="snappy",
+        glue_table_settings={"description": description, "parameters": table_parameters(table)},
     )
     LOG.info("Wrote %d rows to %s (%s)", len(df), table, mode)
 
