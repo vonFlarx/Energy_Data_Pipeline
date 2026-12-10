@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_qc",
+  "position": {
+    "x": 656,
+    "y": 124,
+    "z": 2000,
+    "width": 608,
+    "height": 104,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "QC flagged rows"
+                }
+              },
+              "queryRef": "v_pipeline_status.QC flagged rows",
+              "nativeQueryRef": "QC flagged rows",
+              "displayName": "Rows flagged by QC"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

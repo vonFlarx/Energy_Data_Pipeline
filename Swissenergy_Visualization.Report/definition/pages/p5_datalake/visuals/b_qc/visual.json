@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b_qc",
+  "position": {
+    "x": 24,
+    "y": 676,
+    "z": 5000,
+    "width": 1872,
+    "height": 380,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "table_name"
+                }
+              },
+              "queryRef": "v_pipeline_status.table_name",
+              "nativeQueryRef": "table_name",
+              "displayName": "Table"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "QC flagged share"
+                }
+              },
+              "queryRef": "v_pipeline_status.QC flagged share",
+              "nativeQueryRef": "QC flagged share",
+              "displayName": "Share flagged"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_pipeline_status"
+                  }
+                },
+                "Property": "QC flagged share"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of rows flagged by quality checks'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

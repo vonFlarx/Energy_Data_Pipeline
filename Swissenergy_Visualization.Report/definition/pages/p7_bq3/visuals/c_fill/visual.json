@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_fill",
+  "position": {
+    "x": 846,
+    "y": 124,
+    "z": 3000,
+    "width": 334,
+    "height": 104,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Band fill now"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Band fill now",
+              "nativeQueryRef": "Band fill now",
+              "displayName": "Fill now (%)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

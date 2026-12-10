@@ -1,0 +1,238 @@
+table gold_hydro_weekly
+	lineageTag: 599bd73b-d07c-4098-ab17-0d66523c30b7
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ef6224ef-095c-4387-993e-5890b49b6a76
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column region
+		dataType: string
+		lineageTag: 131e92f5-e807-40b1-92e5-c59b2b5e5d6c
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_stations_temp
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ba4bb7b-dad1-4c17-ad45-5544a63eabd2
+		summarizeBy: none
+		sourceColumn: n_stations_temp
+
+		annotation SummarizationSetBy = Automatic
+
+	column temp_mean_c
+		dataType: double
+		lineageTag: fd7ed945-9038-4988-984d-333647bcaa03
+		summarizeBy: sum
+		sourceColumn: temp_mean_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c
+		dataType: double
+		lineageTag: 2cb00e8f-f378-4ca8-b8d2-cc7fd04450ab
+		summarizeBy: sum
+		sourceColumn: temp_anom_c
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_stations_precip
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fff2bc3-1345-4f2f-a55a-7e92366796f8
+		summarizeBy: none
+		sourceColumn: n_stations_precip
+
+		annotation SummarizationSetBy = Automatic
+
+	column precip_mm
+		dataType: double
+		lineageTag: b70862a8-4723-40a5-9556-6a43c8614799
+		summarizeBy: sum
+		sourceColumn: precip_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm
+		dataType: double
+		lineageTag: 403d1869-3bfb-4d20-b218-050e1742e495
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_stations_snow
+		dataType: int64
+		formatString: 0
+		lineageTag: e1c09535-f756-4542-b6d1-897242173f99
+		summarizeBy: none
+		sourceColumn: n_stations_snow
+
+		annotation SummarizationSetBy = Automatic
+
+	column snow_depth_cm
+		dataType: double
+		lineageTag: 4b2906a4-d725-4a29-8995-479d7ab132b0
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm
+		dataType: double
+		lineageTag: 5745f107-ab69-4ea8-9ef7-d51b3cba03d3
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_stations_new_snow
+		dataType: int64
+		formatString: 0
+		lineageTag: 5336e877-1bcd-4e28-b259-7b8e57d3a42d
+		summarizeBy: none
+		sourceColumn: n_stations_new_snow
+
+		annotation SummarizationSetBy = Automatic
+
+	column new_snow_cm
+		dataType: double
+		lineageTag: f2036030-cc84-4526-8412-cce517884c53
+		summarizeBy: sum
+		sourceColumn: new_snow_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm
+		dataType: double
+		lineageTag: 85d4f667-2a52-4d57-81b1-52e508ee07da
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stored_end_gwh
+		dataType: int64
+		formatString: 0
+		lineageTag: c5ba36bd-c74d-49ce-84a1-9e3e056bdc9e
+		summarizeBy: none
+		sourceColumn: stored_end_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column stored_change_gwh
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f8051af-b88a-44a0-a088-62679e6b3852
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_gwh
+		dataType: int64
+		formatString: 0
+		lineageTag: f7d69538-a9ea-4bcb-9209-dde9c696f701
+		summarizeBy: none
+		sourceColumn: capacity_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column fill_end_pct
+		dataType: double
+		lineageTag: 4ed96959-9fc3-4ef6-8cba-d53ec14e156a
+		summarizeBy: sum
+		sourceColumn: fill_end_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp
+		dataType: double
+		lineageTag: 82a5c7b7-9e45-4999-afd5-a5c076d655d2
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Reservoir fill %' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[fill_end_pct]), dim_region[region] = _r)
+		formatString: 0.0
+		displayFolder: Hydrology
+		lineageTag: 45da33e7-3250-41fd-a747-e1849994e3f4
+
+	measure 'Fill anomaly pp' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[fill_end_anom_pp]), dim_region[region] = _r)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Hydrology
+		lineageTag: bcf9fc8c-8d6e-4049-9ecd-b157b016f069
+
+	measure 'Snow depth cm' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[snow_depth_cm]), dim_region[region] = _r)
+		formatString: 0
+		displayFolder: Hydrology
+		lineageTag: bd4ac15d-9827-4758-b776-80eaac017d4d
+
+	measure 'Snow depth anomaly cm' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[snow_depth_anom_cm]), dim_region[region] = _r)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Hydrology
+		lineageTag: fe4143e7-16f5-4528-92ef-f4bb34c3f73f
+
+	measure 'Precipitation anomaly mm' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[precip_anom_mm]), dim_region[region] = _r)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Hydrology
+		lineageTag: 2c498575-4a9d-40e4-bb28-f8dc111eac7c
+
+	measure 'Temperature anomaly C' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			RETURN CALCULATE(AVERAGE(gold_hydro_weekly[temp_anom_c]), dim_region[region] = _r)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Hydrology
+		lineageTag: 40af106f-7810-42ad-9d1a-ec780fa7effc
+
+	partition gold_hydro_weekly = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    gold_hydro_weekly_Table = swissenergy_Schema{[Name="gold_hydro_weekly",Kind="Table"]}[Data]
+				in
+				    gold_hydro_weekly_Table
+

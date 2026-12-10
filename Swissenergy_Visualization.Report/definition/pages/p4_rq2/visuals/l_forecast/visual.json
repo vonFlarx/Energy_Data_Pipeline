@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_forecast",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 4000,
+    "width": 1872,
+    "height": 400,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_predictions"
+                    }
+                  },
+                  "Property": "target_week"
+                }
+              },
+              "queryRef": "gold_rq2_predictions.target_week",
+              "nativeQueryRef": "target_week",
+              "displayName": "Week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_predictions"
+                    }
+                  },
+                  "Property": "Actual fill"
+                }
+              },
+              "queryRef": "gold_rq2_predictions.Actual fill",
+              "nativeQueryRef": "Actual fill",
+              "displayName": "Actual"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_predictions"
+                    }
+                  },
+                  "Property": "Forecast weather model"
+                }
+              },
+              "queryRef": "gold_rq2_predictions.Forecast weather model",
+              "nativeQueryRef": "Forecast weather model",
+              "displayName": "Weather model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_predictions"
+                    }
+                  },
+                  "Property": "Forecast reservoir model"
+                }
+              },
+              "queryRef": "gold_rq2_predictions.Forecast reservoir model",
+              "nativeQueryRef": "Forecast reservoir model",
+              "displayName": "Reservoir-only model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_predictions"
+                    }
+                  },
+                  "Property": "Forecast normal year"
+                }
+              },
+              "queryRef": "gold_rq2_predictions.Forecast normal year",
+              "nativeQueryRef": "Forecast normal year",
+              "displayName": "Normal year"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reservoir fill (%): forecast vs. actual'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

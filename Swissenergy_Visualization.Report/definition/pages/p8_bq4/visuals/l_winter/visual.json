@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_winter",
+  "position": {
+    "x": 972,
+    "y": 124,
+    "z": 2000,
+    "width": 924,
+    "height": 932,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "lag_weeks"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.lag_weeks",
+              "nativeQueryRef": "lag_weeks",
+              "displayName": "Weeks after the rain anomaly"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "Region name"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.Region name",
+              "nativeQueryRef": "Region name",
+              "displayName": "Region"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "Lag correlation winter"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.Lag correlation winter",
+              "nativeQueryRef": "Lag correlation winter",
+              "displayName": "Correlation"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_bq4_lag_profile"
+                  }
+                },
+                "Property": "lag_weeks"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rain in winter (Oct-Mar)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

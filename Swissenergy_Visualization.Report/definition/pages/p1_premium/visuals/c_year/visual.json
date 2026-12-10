@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_year",
+  "position": {
+    "x": 972,
+    "y": 676,
+    "z": 8000,
+    "width": 924,
+    "height": 380,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_week"
+                    }
+                  },
+                  "Property": "iso_year"
+                }
+              },
+              "queryRef": "gold_dim_week.iso_year",
+              "nativeQueryRef": "iso_year",
+              "displayName": "Year"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "Premium vs DE"
+                }
+              },
+              "queryRef": "v_weekly_wide.Premium vs DE",
+              "nativeQueryRef": "Premium vs DE",
+              "displayName": "vs Germany"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "Premium vs FR"
+                }
+              },
+              "queryRef": "v_weekly_wide.Premium vs FR",
+              "nativeQueryRef": "Premium vs FR",
+              "displayName": "vs France"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "Premium vs IT-Nord"
+                }
+              },
+              "queryRef": "v_weekly_wide.Premium vs IT-Nord",
+              "nativeQueryRef": "Premium vs IT-Nord",
+              "displayName": "vs Italy North"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_dim_week"
+                  }
+                },
+                "Property": "iso_year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Premium by year and neighbour (EUR/MWh)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

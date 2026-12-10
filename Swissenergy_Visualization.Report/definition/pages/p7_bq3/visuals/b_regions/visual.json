@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b_regions",
+  "position": {
+    "x": 1376,
+    "y": 252,
+    "z": 7000,
+    "width": 520,
+    "height": 804,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Region name"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Region name",
+              "nativeQueryRef": "Region name",
+              "displayName": "Region"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Band vs mean by region"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Band vs mean by region",
+              "nativeQueryRef": "Band vs mean by region",
+              "displayName": "pp vs. 10-year mean"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_bq3_reservoir_band"
+                  }
+                },
+                "Property": "Region name"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'All regions, latest week: pp vs. the 10-year mean'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

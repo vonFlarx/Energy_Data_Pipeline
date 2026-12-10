@@ -1,0 +1,115 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "sc_analogs",
+  "position": {
+    "x": 24,
+    "y": 268,
+    "z": 6000,
+    "width": 1044,
+    "height": 788,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Winter"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Winter",
+              "nativeQueryRef": "Winter"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Group"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Group",
+              "nativeQueryRef": "Group"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Analog distance"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Analog distance",
+              "nativeQueryRef": "Analog distance",
+              "displayName": "Distance to this year"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Analog premium rest of winter"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Analog premium rest of winter",
+              "nativeQueryRef": "Analog premium rest of winter",
+              "displayName": "Premium rest of winter (EUR/MWh)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Closer winters (left) and the premium that followed (only winters with price data, 2015+)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

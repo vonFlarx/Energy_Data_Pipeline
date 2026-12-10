@@ -1,0 +1,170 @@
+table gold_bq3_reservoir_band
+	lineageTag: 7129b933-8a5e-49db-a558-bbdce43ec751
+
+	column week_start
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 614f4223-f352-46e3-b746-44faa7623143
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column region
+		dataType: string
+		lineageTag: 3e2621e1-b756-4a8b-8e70-b9d5b04f3d45
+		summarizeBy: none
+		sourceColumn: region
+
+	column iso_year
+		dataType: int64
+		formatString: 0
+		lineageTag: d30a5bcb-ee87-4f20-b0e8-02c0e0b334a4
+		summarizeBy: none
+		sourceColumn: iso_year
+
+	column iso_week
+		dataType: int64
+		formatString: 0
+		lineageTag: c4cf5ac8-edd8-465c-ae83-21c42d9437e2
+		summarizeBy: none
+		sourceColumn: iso_week
+
+	column fill_end_pct
+		dataType: double
+		lineageTag: 47e9e3c9-ed05-43f6-beee-d30faed94d0c
+		summarizeBy: none
+		sourceColumn: fill_end_pct
+
+	column band_min_pct
+		dataType: double
+		lineageTag: bc0b7722-9715-4791-a135-f7efc6237b8c
+		summarizeBy: none
+		sourceColumn: band_min_pct
+
+	column band_mean_pct
+		dataType: double
+		lineageTag: efff7380-126d-4604-b693-b665da585f01
+		summarizeBy: none
+		sourceColumn: band_mean_pct
+
+	column band_max_pct
+		dataType: double
+		lineageTag: c08a8485-e34d-4522-9629-dd5e1492c0ca
+		summarizeBy: none
+		sourceColumn: band_max_pct
+
+	column band_years
+		dataType: int64
+		formatString: 0
+		lineageTag: 8695da78-cc69-4805-af8f-74ad0d2cc0df
+		summarizeBy: none
+		sourceColumn: band_years
+
+	column position
+		dataType: string
+		lineageTag: a75b1728-203a-4dbd-bd55-ccec4ddc2f07
+		summarizeBy: none
+		sourceColumn: position
+
+	column pp_vs_band_mean
+		dataType: double
+		lineageTag: 49e514ea-ff5a-45e9-a152-721cb00b3f09
+		summarizeBy: none
+		sourceColumn: pp_vs_band_mean
+
+	column 'Region order' = LOOKUPVALUE(dim_region[sort_order], dim_region[region], gold_bq3_reservoir_band[region])
+		dataType: int64
+		lineageTag: 050c65f3-5f99-47ab-8818-6b46e9c6351d
+		summarizeBy: none
+		isHidden
+
+	column 'Region name' = LOOKUPVALUE(dim_region[Region name], dim_region[region], gold_bq3_reservoir_band[region])
+		dataType: string
+		lineageTag: 8d29408a-80ea-440f-be69-0f5893ce450d
+		summarizeBy: none
+		sortByColumn: 'Region order'
+
+	measure 'Band latest week' = CALCULATE(MAX(gold_bq3_reservoir_band[week_start]), ALL(gold_bq3_reservoir_band))
+		formatString: dd mmm yyyy
+		displayFolder: BQ3 reservoir band
+		lineageTag: 24a4c840-4654-4bf3-9399-cbecfc174054
+
+	measure 'Fill last 52 weeks' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _last = [Band latest week]
+			VAR _wk = MAX(gold_bq3_reservoir_band[week_start])
+			RETURN IF(_wk > _last - 364, CALCULATE(AVERAGE(gold_bq3_reservoir_band[fill_end_pct]), gold_bq3_reservoir_band[region] = _r))
+		formatString: 0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: 58e3ce0e-1c27-480b-8e07-fa6bf410d752
+
+	measure '10-year min' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _last = [Band latest week]
+			VAR _wk = MAX(gold_bq3_reservoir_band[week_start])
+			RETURN IF(_wk > _last - 364, CALCULATE(AVERAGE(gold_bq3_reservoir_band[band_min_pct]), gold_bq3_reservoir_band[region] = _r))
+		formatString: 0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: 2c4b1b39-13e0-4d30-97ef-b35315879f48
+
+	measure '10-year mean' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _last = [Band latest week]
+			VAR _wk = MAX(gold_bq3_reservoir_band[week_start])
+			RETURN IF(_wk > _last - 364, CALCULATE(AVERAGE(gold_bq3_reservoir_band[band_mean_pct]), gold_bq3_reservoir_band[region] = _r))
+		formatString: 0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: 8eddb520-8da4-4f3d-8cbb-cc3deb1db2d1
+
+	measure '10-year max' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _last = [Band latest week]
+			VAR _wk = MAX(gold_bq3_reservoir_band[week_start])
+			RETURN IF(_wk > _last - 364, CALCULATE(AVERAGE(gold_bq3_reservoir_band[band_max_pct]), gold_bq3_reservoir_band[region] = _r))
+		formatString: 0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: 784368f1-bc88-4dc5-965e-4e579bc3f2ad
+
+	measure 'Band fill now' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _d = [Band latest week]
+			RETURN CALCULATE(AVERAGE(gold_bq3_reservoir_band[fill_end_pct]), gold_bq3_reservoir_band[region] = _r, gold_bq3_reservoir_band[week_start] = _d)
+		formatString: 0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: 9dc6840b-1a69-4918-9e25-db0de2b58429
+
+	measure 'Band vs mean now' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _d = [Band latest week]
+			RETURN CALCULATE(AVERAGE(gold_bq3_reservoir_band[pp_vs_band_mean]), gold_bq3_reservoir_band[region] = _r, gold_bq3_reservoir_band[week_start] = _d)
+		formatString: +0.0 pp;-0.0 pp;0.0 pp
+		displayFolder: BQ3 reservoir band
+		lineageTag: 55c5abcb-c382-42c5-8c77-2ed8fae5d673
+
+	measure 'Band position now' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _d = [Band latest week]
+			VAR _p = CALCULATE(MAX(gold_bq3_reservoir_band[position]), gold_bq3_reservoir_band[region] = _r, gold_bq3_reservoir_band[week_start] = _d)
+			RETURN SWITCH(_p, "below", "▼ below the 10-year range", "above", "▲ above the 10-year range", "● within the 10-year range")
+		displayFolder: BQ3 reservoir band
+		lineageTag: d2ddcb7a-4f63-4363-b5dc-014495496ff0
+
+	measure 'Band vs mean by region' =
+			VAR _d = [Band latest week]
+			RETURN CALCULATE(AVERAGE(gold_bq3_reservoir_band[pp_vs_band_mean]), gold_bq3_reservoir_band[week_start] = _d)
+		formatString: +0.0;-0.0;0.0
+		displayFolder: BQ3 reservoir band
+		lineageTag: afee1cb0-d645-4d81-a06e-51c265550ab5
+
+	partition gold_bq3_reservoir_band = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    gold_bq3_reservoir_band_Table = swissenergy_Schema{[Name="gold_bq3_reservoir_band",Kind="Table"]}[Data]
+				in
+				    gold_bq3_reservoir_band_Table
+

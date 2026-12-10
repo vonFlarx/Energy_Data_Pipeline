@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_summer",
+  "position": {
+    "x": 24,
+    "y": 124,
+    "z": 1000,
+    "width": 924,
+    "height": 932,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "lag_weeks"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.lag_weeks",
+              "nativeQueryRef": "lag_weeks",
+              "displayName": "Weeks after the rain anomaly"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "Region name"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.Region name",
+              "nativeQueryRef": "Region name",
+              "displayName": "Region"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq4_lag_profile"
+                    }
+                  },
+                  "Property": "Lag correlation summer"
+                }
+              },
+              "queryRef": "gold_bq4_lag_profile.Lag correlation summer",
+              "nativeQueryRef": "Lag correlation summer",
+              "displayName": "Correlation"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_bq4_lag_profile"
+                  }
+                },
+                "Property": "lag_weeks"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rain in summer (Apr-Sep)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

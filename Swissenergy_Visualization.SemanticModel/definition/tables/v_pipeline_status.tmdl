@@ -1,0 +1,81 @@
+table v_pipeline_status
+	lineageTag: 62976c32-4541-40bc-a626-404c80f04064
+
+	column table_name
+		dataType: string
+		lineageTag: e5ea4233-53ee-4ab2-a116-2505e329432f
+		summarizeBy: none
+		sourceColumn: table_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column layer
+		dataType: string
+		lineageTag: 7059499c-7849-4fc5-8a50-c67449c605cb
+		summarizeBy: none
+		sourceColumn: layer
+
+		annotation SummarizationSetBy = Automatic
+
+	column row_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 4af632d6-3ed8-4f08-a3a0-880decfab70b
+		summarizeBy: sum
+		sourceColumn: row_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_date
+		dataType: string
+		lineageTag: 7b32eeee-1f12-4972-b271-1bb850d53480
+		summarizeBy: none
+		sourceColumn: first_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_date
+		dataType: string
+		lineageTag: ee2a8de2-653d-486e-8de7-f4baa7723fcd
+		summarizeBy: none
+		sourceColumn: last_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column qc_flagged_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: d13a9c33-7888-4555-bf57-8f5127b07ca2
+		summarizeBy: sum
+		sourceColumn: qc_flagged_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	measure 'Rows' = SUM(v_pipeline_status[row_count])
+		formatString: #,0
+		displayFolder: Data lake
+		lineageTag: 279811ac-a455-47bb-911e-be62db10a13f
+
+	measure 'QC flagged rows' = SUM(v_pipeline_status[qc_flagged_rows])
+		formatString: #,0
+		displayFolder: Data lake
+		lineageTag: f279a2dc-a0f4-4408-89e9-d15ccd9ccf40
+
+	measure 'QC flagged share' = DIVIDE([QC flagged rows], [Rows])
+		formatString: 0.00%
+		displayFolder: Data lake
+		lineageTag: aaba763f-9672-4b25-b551-7e3f7ae93360
+
+	partition v_pipeline_status = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    v_pipeline_status_Table = swissenergy_Schema{[Name="v_pipeline_status",Kind="Table"]}[Data]
+				in
+				    v_pipeline_status_Table
+
+	annotation PBI_ResultType = Table
+

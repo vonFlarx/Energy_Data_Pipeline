@@ -1,0 +1,42 @@
+table dim_region
+	lineageTag: 4d9b5a1f-1a6a-4a0b-8be8-5b91faf45403
+
+	column region
+		dataType: string
+		lineageTag: f457f58a-f7c7-4d82-ab6b-73d421c1cdc9
+		summarizeBy: none
+		isNameInferred
+		isHidden
+		sourceColumn: [region]
+
+	column 'Region name'
+		dataType: string
+		lineageTag: 83519a94-5030-4275-ab75-e6ed972b1aed
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Region name]
+		sortByColumn: sort_order
+
+	column sort_order
+		dataType: int64
+		lineageTag: b380a6d7-666e-4c53-b06e-3413581cd067
+		summarizeBy: none
+		isNameInferred
+		isHidden
+		sourceColumn: [sort_order]
+
+	partition dim_region = calculated
+		mode: import
+		source = ```
+				DATATABLE (
+				    "region", STRING, "Region name", STRING, "sort_order", INTEGER,
+				    {
+				        { "TotalCH", "Switzerland (total)", 1 },
+				        { "Wallis", "Valais / Wallis", 2 },
+				        { "Graubuenden", "Graubuenden", 3 },
+				        { "Tessin", "Ticino / Tessin", 4 },
+				        { "UebrigCH", "Rest of Switzerland", 5 }
+				    }
+				)
+				```
+

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_vs",
+  "position": {
+    "x": 1204,
+    "y": 124,
+    "z": 4000,
+    "width": 334,
+    "height": 104,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Band vs mean now"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Band vs mean now",
+              "nativeQueryRef": "Band vs mean now",
+              "displayName": "vs. 10-year mean"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

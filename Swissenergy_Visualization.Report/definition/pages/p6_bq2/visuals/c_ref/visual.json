@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_ref",
+  "position": {
+    "x": 24,
+    "y": 124,
+    "z": 1000,
+    "width": 355,
+    "height": 120,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Analog reference week"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Analog reference week",
+              "nativeQueryRef": "Analog reference week",
+              "displayName": "Reference week"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

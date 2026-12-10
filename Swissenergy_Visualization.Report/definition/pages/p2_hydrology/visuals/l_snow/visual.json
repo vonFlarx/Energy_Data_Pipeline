@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_snow",
+  "position": {
+    "x": 24,
+    "y": 676,
+    "z": 7000,
+    "width": 924,
+    "height": 380,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_week"
+                    }
+                  },
+                  "Property": "week_start"
+                }
+              },
+              "queryRef": "gold_dim_week.week_start",
+              "nativeQueryRef": "week_start",
+              "displayName": "Week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Snow depth anomaly cm"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Snow depth anomaly cm",
+              "nativeQueryRef": "Snow depth anomaly cm",
+              "displayName": "Snow depth anomaly (cm)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Precipitation anomaly mm"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Precipitation anomaly mm",
+              "nativeQueryRef": "Precipitation anomaly mm",
+              "displayName": "Precipitation anomaly (mm/week)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Snow and precipitation vs. normal'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

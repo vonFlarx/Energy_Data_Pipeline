@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_winter",
+  "position": {
+    "x": 1032,
+    "y": 124,
+    "z": 3000,
+    "width": 264,
+    "height": 104,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "Winter premium"
+                }
+              },
+              "queryRef": "v_weekly_wide.Winter premium",
+              "nativeQueryRef": "Winter premium",
+              "displayName": "Winter premium (EUR/MWh)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

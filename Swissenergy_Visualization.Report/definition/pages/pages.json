@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1_premium",
+    "p2_hydrology",
+    "p3_rq1",
+    "p4_rq2",
+    "p5_datalake",
+    "p6_bq2",
+    "p7_bq3",
+    "p8_bq4",
+    "p9_bq5"
+  ],
+  "activePageName": "p1_premium"
+}

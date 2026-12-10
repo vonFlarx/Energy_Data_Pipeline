@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_fillanom",
+  "position": {
+    "x": 1320,
+    "y": 124,
+    "z": 4000,
+    "width": 264,
+    "height": 104,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Fill anomaly pp"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Fill anomaly pp",
+              "nativeQueryRef": "Fill anomaly pp",
+              "displayName": "Fill vs. normal (pp)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

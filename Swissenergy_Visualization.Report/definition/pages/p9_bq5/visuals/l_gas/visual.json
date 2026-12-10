@@ -1,0 +1,167 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_gas",
+  "position": {
+    "x": 1288,
+    "y": 124,
+    "z": 3000,
+    "width": 608,
+    "height": 932,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "window_mid"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.window_mid",
+              "nativeQueryRef": "window_mid",
+              "displayName": "Window centre"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Gas CI high"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Gas CI high",
+              "nativeQueryRef": "Gas CI high",
+              "displayName": "95% CI high"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Gas effect"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Gas effect",
+              "nativeQueryRef": "Gas effect",
+              "displayName": "Winter effect"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Gas CI low"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Gas CI low",
+              "nativeQueryRef": "Gas CI low",
+              "displayName": "95% CI low"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9dc8f7'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Gas CI high"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#257de0'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Gas effect"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9dc8f7'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Gas CI low"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Gas (per USD/mmbtu)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

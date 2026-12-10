@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_snow",
+  "position": {
+    "x": 782,
+    "y": 124,
+    "z": 3000,
+    "width": 355,
+    "height": 120,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "This year snow anomaly"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.This year snow anomaly",
+              "nativeQueryRef": "This year snow anomaly",
+              "displayName": "Snow depth vs normal (4 weeks)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

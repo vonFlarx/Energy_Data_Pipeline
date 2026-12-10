@@ -1,0 +1,150 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "t_status",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 4000,
+    "width": 1872,
+    "height": 400,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "table_name"
+                }
+              },
+              "queryRef": "v_pipeline_status.table_name",
+              "nativeQueryRef": "table_name",
+              "displayName": "Table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "layer"
+                }
+              },
+              "queryRef": "v_pipeline_status.layer",
+              "nativeQueryRef": "layer",
+              "displayName": "Layer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "row_count"
+                }
+              },
+              "queryRef": "v_pipeline_status.row_count",
+              "nativeQueryRef": "row_count",
+              "displayName": "Rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "first_date"
+                }
+              },
+              "queryRef": "v_pipeline_status.first_date",
+              "nativeQueryRef": "first_date",
+              "displayName": "First date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "last_date"
+                }
+              },
+              "queryRef": "v_pipeline_status.last_date",
+              "nativeQueryRef": "last_date",
+              "displayName": "Last date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "qc_flagged_rows"
+                }
+              },
+              "queryRef": "v_pipeline_status.qc_flagged_rows",
+              "nativeQueryRef": "qc_flagged_rows",
+              "displayName": "QC flagged"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "QC flagged share"
+                }
+              },
+              "queryRef": "v_pipeline_status.QC flagged share",
+              "nativeQueryRef": "QC flagged share",
+              "displayName": "Share flagged"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Tables in the lake'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

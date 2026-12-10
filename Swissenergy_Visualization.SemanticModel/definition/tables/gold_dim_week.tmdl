@@ -1,0 +1,109 @@
+table gold_dim_week
+	lineageTag: 71d0480d-a7ec-48fa-88ba-cf74e271279c
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d9498aa2-92f0-48d4-9c07-e78beba44cf8
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0f9963d9-c536-4308-9f9d-5873081cbe70
+		summarizeBy: none
+		sourceColumn: week_end
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column iso_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 78153367-432e-417e-8049-a12a4627d312
+		summarizeBy: none
+		sourceColumn: iso_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_week
+		dataType: int64
+		formatString: 0
+		lineageTag: ff4e7178-6622-449b-a924-2596cdb07b23
+		summarizeBy: none
+		sourceColumn: iso_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a5378bfe-cefb-43d6-92c4-0d26dafc47a9
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_winter
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6a48339b-4b71-48f7-99cb-c52c4382ae32
+		summarizeBy: none
+		sourceColumn: is_winter
+
+		annotation SummarizationSetBy = Automatic
+
+	column hydro_year
+		dataType: int64
+		formatString: 0
+		lineageTag: cb19dffd-009e-4c60-b2be-b2c00d898617
+		summarizeBy: none
+		sourceColumn: hydro_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 20f6e647-6d94-4dda-9a38-1d7070bee206
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Season' = IF(gold_dim_week[is_winter], "Winter (Oct-Mar)", "Summer (Apr-Sep)")
+		dataType: string
+		lineageTag: 47b8fc88-2198-4a93-8a94-b5f8ab473b08
+		summarizeBy: none
+
+	column 'Month no' = MONTH(gold_dim_week[month_start])
+		dataType: int64
+		lineageTag: 5f6f5b54-e793-4106-87aa-4993f6fc0a81
+		summarizeBy: none
+		isHidden
+
+	column 'Month' = FORMAT(gold_dim_week[month_start], "MMM")
+		dataType: string
+		lineageTag: 8b047dae-19fe-474e-aebf-3089f29f5ead
+		summarizeBy: none
+		sortByColumn: 'Month no'
+
+	partition gold_dim_week = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    gold_dim_week_Table = swissenergy_Schema{[Name="gold_dim_week",Kind="Table"]}[Data]
+				in
+				    gold_dim_week_Table
+

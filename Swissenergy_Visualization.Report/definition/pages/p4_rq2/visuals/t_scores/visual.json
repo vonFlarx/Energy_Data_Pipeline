@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "t_scores",
+  "position": {
+    "x": 972,
+    "y": 676,
+    "z": 6000,
+    "width": 924,
+    "height": 380,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "model"
+                }
+              },
+              "queryRef": "gold_rq2_scores.model",
+              "nativeQueryRef": "model",
+              "displayName": "Model"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "horizon"
+                }
+              },
+              "queryRef": "gold_rq2_scores.horizon",
+              "nativeQueryRef": "horizon",
+              "displayName": "Weeks ahead"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "Forecast MAE"
+                }
+              },
+              "queryRef": "gold_rq2_scores.Forecast MAE",
+              "nativeQueryRef": "Forecast MAE",
+              "displayName": "MAE (pp)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "Forecast RMSE"
+                }
+              },
+              "queryRef": "gold_rq2_scores.Forecast RMSE",
+              "nativeQueryRef": "Forecast RMSE",
+              "displayName": "RMSE (pp)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Error table'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
