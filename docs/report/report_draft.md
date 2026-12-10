@@ -39,7 +39,7 @@ all results backed by executable code on GitHub; screenshots wherever possible.*
 | AWS account | `DLDW_202616` (`353400075932`), region `us-east-1` |
 | S3 bucket | `swissenergy-dl-353400075932` (`raw/`, `clean/`, `gold/` incl. `gold/results/`, `results/`, `athena-results/`) |
 | Glue / Athena database | `swissenergy`, catalog `AwsDataCatalog`, workgroup `primary`, results location `s3://swissenergy-dl-353400075932/athena-results/` |
-| Dashboard | Power BI Desktop on Athena (ODBC, Import mode), setup in `docs/dashboard_connection.md`; `TODO` link / `.pbix` in repo once built. Offline fallback: `python scripts/export_gold.py` → CSV |
+| Dashboard | Power BI Desktop project `Swissenergy_Visualization.pbip` in the repository root (9 pages, Athena via ODBC, Import mode); open it in Power BI Desktop and refresh after `aws sso login`. Setup in `docs/dashboard_connection.md`. Offline fallback: `python scripts/export_gold.py` → CSV |
 | User / password for evaluators | **TODO — open issue:** we log in via SSO, there are no IAM users and project rules forbid long-lived keys. Clarify with the lecturers how evaluators get access (e.g. add them to the Identity Center group, or a read-only role). |
 
 Quick check for evaluators: `SELECT * FROM swissenergy.v_pipeline_status` lists every Silver/Gold
@@ -116,19 +116,15 @@ Stakeholders (personas from the midterm), each served by one layer:
 
 | # | Persona | Question | Answer form | Data / status (2026-11-26) |
 |---|---|---|---|---|
-| BQ1 | Claudia | Which winters had the highest premium, and did snow and reservoir deficits match? | Premium vs. anomalies | `v_weekly_wide` (premium, `*_anom_*` per region); chart `rq1_fill_vs_premium.png`. `TODO` dashboard page |
+| BQ1 | Claudia | Which winters had the highest premium, and did snow and reservoir deficits match? | Premium vs. anomalies | `v_weekly_wide` (premium, `*_anom_*` per region); chart `rq1_fill_vs_premium.png`; dashboard page 1 (§7.4) |
 | BQ2 | Claudia | Which past years looked most like this year, and what premium followed? | Ranked comparable years | Built: `analysis/business_questions.py` → `gold_bq2_analog_years`, chart `bq2_analog_years.png` (§7.4) |
 | BQ3 | Reto | How does each region's reservoir level compare with its 10-year range? | This week vs. 10-year band | Built: `gold_bq3_reservoir_band` (min/mean/max of the previous 10 years per region and ISO week), chart `bq3_reservoir_band.png` (§7.4) |
 | BQ4 | Reto | How fast do precipitation anomalies reach regional reservoirs? | Lag profile per region | Built: `gold_bq4_lag_profile` (correlation of the precipitation anomaly with the storage-change anomaly 0–16 weeks later), chart `bq4_precip_lag_profile.png` (§7.4) |
 | BQ5 | Lena | How consistent is the relationship between snow, reservoir levels, and the price premium from 2015 to 2026? | Versioned Silver dataset, stability check | Silver tables via Athena with QC flags; RQ1 robustness by period (2020+, excl. 2022, excl. 2021–23) and rolling 3-year windows: `gold_bq5_rolling_effects`, chart `bq5_rolling_effects.png` (§7.4) |
 
-Layer served: Gold → BQ1–4 via dashboards; Silver → BQ5 via direct Athena queries.
-`CHECK` The midterm named Tableau as the dashboard tool; the repo now uses Power BI
-(`docs/dashboard_connection.md`). Mention the switch and the reason in §7.
-
-Additional dashboard candidates from the current build (optional, not from the midterm):
-model effects (`gold_rq1_effects`), forecast vs. actual (`gold_rq2_predictions`), data lake
-status (`v_pipeline_status`).
+Layer served: Gold → BQ1–4 via the dashboard; Silver → BQ5 via direct Athena queries (its
+stability result is also a dashboard page). The dashboard additionally shows the RQ1 effects, the
+RQ2 forecasts and the data lake status (§7.3).
 
 ---
 
@@ -304,8 +300,9 @@ regenerates all numbers in this chapter). `CHECK` Rerun right before submission.
 Model result tables (written by Python, not by the Gold Lambda): `gold_rq1_effects`,
 `gold_rq2_predictions`, `gold_rq2_scores` (`gold/results/`, `scripts/publish_results.py`) and
 `rq1_coefficients`, `rq1_effects`, `rq1_model_fit`, `rq1_weekly_fit`, `rq1_robustness`
-(`results/`, written by the RQ1 scripts). `CHECK` The two RQ1 sets overlap (PR #7 vs PR #8):
-decide which one the report and dashboard use, possibly drop the other.
+(`results/`, written by the RQ1 scripts). The report and the dashboard use `gold_rq1_effects`;
+the `results/rq1_*` tables are the raw output of the RQ1 scripts (all coefficients, fit per
+week) and serve as an audit trail.
 
 ### 4.2 Data formats & optimization
 - Bronze: native format for auditability and reprocessing.
@@ -445,8 +442,10 @@ Star schema in Gold:
 - Fact `gold_market_weekly` (week): prices, premiums, load, generation per type, gas.
 - Fact `gold_hydro_weekly` (week × region): temperature, precipitation, snow, reservoirs, anomalies.
 - Region is a degenerate dimension (a column in `gold_hydro_weekly`): it has five values and no
-  attributes beyond its name, so a separate `dim_region` table would add a join without
-  information. Station-to-region mapping lives in the Silver station tables.
+  attributes beyond its name, so a separate `dim_region` table in the lake would add a join
+  without information. Station-to-region mapping lives in the Silver station tables. Only the BI
+  model has a small `dim_region` (a calculated Power BI table with display name and sort order),
+  so that one region slicer filters hydrology, forecasts and forecast errors together.
 - Keys: the natural key `week_start` (a date) is used instead of a surrogate key. It is stable,
   unique, human-readable and directly usable as a date axis in the dashboard; there are no
   slowly changing dimension attributes that a surrogate key would have to version.
@@ -478,9 +477,12 @@ The warehouse is a lakehouse: Gold Parquet tables on S3, registered in Glue and 
 Athena, without a separate DWH engine. The views form the semantic layer (wide weekly table for
 the models, regional hydrology side by side, pipeline status). Model and business-question
 results are extra Gold tables (`gold_rq*`, `gold_bq*`) written by Python. Power BI Desktop is the
-front end (Athena ODBC driver, Import mode, refresh on demand with the SSO session).
-Relationships: `week_start` links `v_weekly_wide`, `gold_hydro_weekly`, `gold_dim_week` and
-`gold_bq3_reservoir_band`; `gold_rq2_predictions.target_week` → `gold_dim_week.week_start`.
+front end (Athena ODBC driver, Import mode, refresh on demand with the SSO session). The BI
+model imports 11 lake tables and views plus `dim_region`, with six many-to-one relationships:
+`v_weekly_wide`, `gold_hydro_weekly` and `gold_rq2_predictions` (via `target_week`) to
+`gold_dim_week.week_start`, and `gold_hydro_weekly`, `gold_rq2_predictions` and
+`gold_rq2_scores` to `dim_region.region`. The result tables of RQ1 and BQ2–BQ5 are already
+aggregated for one page each and stand alone.
 
 ### 6.4 Data preparation (ETL / ELT)
 - Why the sources support the DWH: all four subjects (prices, weather, snow, reservoirs) can be
@@ -506,26 +508,46 @@ Relationships: `week_start` links `v_weekly_wide`, `gold_hydro_weekly`, `gold_di
   monitor); Lena works on Silver directly.
 - Decisions supported: fix the winter price early or wait (Claudia); how strongly and when to flag
   supply risk (Reto).
-- Pages and questions: *Premium* → BQ1 (which winters had the highest premium and matching
-  deficits); *Analog years* → BQ2 (`gold_bq2_analog_years`); *Hydrology per region* → BQ3 and BQ4
-  (`gold_bq3_reservoir_band`, `gold_bq4_lag_profile`); *Models* → RQ1 effects and BQ5 stability
-  (`gold_rq1_effects`, `gold_bq5_rolling_effects`) and RQ2 forecasts (`gold_rq2_predictions`);
-  *Data lake* → RQ4 status (`v_pipeline_status`). `CHECK` page names once the dashboard is built.
+- Tool: the midterm planned Tableau; we switched to Power BI Desktop because it is free on the
+  Windows machines we work on, connects to Athena through Amazon's ODBC driver with our SSO
+  session (no stored keys), and can be versioned in Git as a `.pbip` project (text files instead
+  of one binary file). `CHECK` reason with the dashboard owner.
+- Pages and questions: 1 *Winter premium* → BQ1; 2 *Hydrology by region* → Reto's monitor;
+  3 *RQ1 drivers*; 4 *RQ2 forecast*; 5 *Data lake* → pipeline status and RQ4; 6 *BQ2 Similar
+  winters*; 7 *BQ3 Reservoir band*; 8 *BQ4 Rain to reservoir*; 9 *BQ5 Stability*.
 
 ### 7.2 Theoretical model
 We follow Shneiderman's information-seeking mantra, "overview first, zoom and filter, then
 details on demand", and Munzner's what–why–how framework. Overview: one landing page with the
-current premium, the national fill vs. its 10-year band and the pipeline status. Zoom and
-filter: region and period slicers on every page. Details on demand: tooltips with the exact
-weekly values and model intervals. Munzner's "why" fixes the task per page (compare this year
+premium by year, month and neighbour, with headline cards for the winter and summer premium. Zoom
+and filter: year, season, region, horizon and model-specification slicers on the pages where the
+data has that dimension. Details on demand: tooltips with the exact weekly values and the tables
+with confidence intervals and forecast errors. Munzner's "why" fixes the task per page (compare this year
 with past years, detect deviations, look up a value); the "how" follows from it: time on the
 x-axis, one y-axis per chart, a band for normal ranges, position and length before colour.
 Tufte's data-ink principle and Few's dashboard guidelines keep gridlines faint and colour
-reserved for meaning (blue for observed, orange for model, grey for the normal range).
+reserved for meaning (blue for the observed or current value, grey for the normal range).
 
 ### 7.3 Data warehouse visualizations
-`TODO` Power BI dashboard on Athena answering the BI questions (pages: premium, hydrology per
-region, RQ1, RQ2, data lake status). `SCREENSHOT` each dashboard page.
+The Power BI dashboard (`Swissenergy_Visualization.pbip`) has nine pages, each built for one
+question; every page has a short header that states the question and how to read it.
+
+| Page | Main visuals | Source tables | Question / persona |
+|---|---|---|---|
+| 1 Winter premium | cards winter vs. summer premium and gas; weekly prices by country; premium by year and neighbour; average premium by month; slicers year, season | `v_weekly_wide`, `gold_dim_week` | BQ1, Claudia |
+| 2 Hydrology by region | cards fill, fill anomaly, snow anomaly; reservoir fill; snow and precipitation vs. normal; seasonal cycle of fill; slicers region, year | `gold_hydro_weekly`, `dim_region` | Reto's monitor |
+| 3 RQ1 drivers | effect per 1 SD, winter vs. summer; table of all specifications with 95 % CI; slicer specification | `gold_rq1_effects` | RQ1, robustness |
+| 4 RQ2 forecast | forecast vs. actual fill; MAE by horizon and model; error table; slicers region, horizon, training period | `gold_rq2_predictions`, `gold_rq2_scores` | RQ2, Claudia and Reto |
+| 5 Data lake | cards rows, flagged rows, flagged share; share flagged per table; table status | `v_pipeline_status` | RQ4, evaluators |
+| 6 BQ2 Similar winters | cards this week's anomalies and the top 3 analogs; distance vs. following premium; ranking of all winters | `gold_bq2_analog_years` | BQ2, Claudia |
+| 7 BQ3 Reservoir band | cards latest week, fill, position vs. band; last 52 weeks inside the 10-year min/mean/max band; all regions vs. the 10-year mean; slicer region | `gold_bq3_reservoir_band` | BQ3, Reto |
+| 8 BQ4 Rain to reservoir | lag profile 0–16 weeks per region, winter and summer | `gold_bq4_lag_profile` | BQ4, Reto |
+| 9 BQ5 Stability | rolling 3-year effects of reservoir fill, snow and gas with 95 % band | `gold_bq5_rolling_effects` | BQ5, Lena |
+
+All data is imported from Athena in one refresh (a few thousand rows, a few seconds); the
+dashboard therefore shows the state of the last refresh, not live data. Since Gold is rebuilt
+once a day, a daily refresh is enough.
+`SCREENSHOT` each dashboard page (in the PDF: pages 1, 2, 6 and 7 large, the others as a grid).
 
 ### 7.4 Answers to the business / research questions
 **RQ1 (published table `gold_rq1_effects`, 2026-12-09):** national OLS model, weeks
@@ -539,8 +561,7 @@ the premium vs neighbours:
 | Reservoir fill anomaly | −3.22 | −4.46 … −1.99 | < 0.001 |
 | European gas price | +5.67 | +3.17 … +8.18 | < 0.001 |
 
-Incremental R²: hydro 0.085, gas 0.057. Effects robust to 2020+, excl. 2022, excl. 2021–23,
-NW 13 lags; snow effect weaker vs IT_NORD. Associations, not causal effects.
+Effects robust to 2020+, excl. 2022, excl. 2021–23, NW 13 lags; snow effect weaker vs IT_NORD. Associations, not causal effects.
 Charts: `analysis/charts/rq1_premium_timeseries.png`, `rq1_premium_by_month.png`,
 `rq1_fill_vs_premium.png`, `rq1_effects.png`, `rq1_robustness.png`.
 `CHECK` `analysis/rq1_results.md` and the charts are still from 2026-11-26 (rerun
@@ -613,14 +634,13 @@ year at a time, the model beats the seasonal benchmark in 11 of 12 years (not in
 is largest in 2022 (14.1 EUR/MWh) and in 2024–2026 (10–11), when the premium became much more
 volatile.
 
-**RQ4 (from `docs/qc_review/qc_review_results.md`).** About four out of five flags point at a
-real error (78 %, 95 % CI 74–83 %), so the checks are reliable enough to keep flagged values out
-of Gold automatically. The three checks behave very differently. The **range check** was right
-every time (52 of 52): every value outside the physical limits, mostly negative snow depths and
-impossible temperatures, was a real error. The **step check** is right in under half of the
-cases (44 %), for a structural reason: a one-day spike is flagged twice, once on the spike and
+**RQ4 (numbers in §5.3).** About four out of five flags point at a real error (78 %), so the
+checks are reliable enough to keep flagged values out of Gold automatically. The **range check**
+was always right: values outside the physical limits, mostly negative snow depths and impossible
+temperatures, were real errors. The **step check** is right in under half of the cases, for a
+structural reason: a one-day spike is flagged twice, once on the spike and
 once on the correct value where the series returns to normal, so about half its flags fall on
-good data. The **persistence check** is right in 60 % of the flags, and its false alarms have one
+good data. The **persistence check**'s false alarms (40 %) have one
 cause: true zeros. All 30 sampled generation flags were 0 MW of Swiss gas or wind generation, and
 all 7 price flags were zero prices during solar surpluses; the snow and precipitation rules
 already exempt 0, the generation and price rules do not. Two simple changes would raise precision
@@ -643,6 +663,18 @@ server-side failures of the ENTSO-E API, recovered by the automatic retries. The
 changes were made before the switch (resolution and duration per row, resolution in the natural
 key, QC series per resolution, duration-weighted Gold, 168-hour check); no change was needed on
 the day itself.
+
+**BQ1 (Claudia), highest-premium winters (`v_weekly_wide`, winter = Oct–Mar, 2026-12-10).** The
+highest average winter premiums were 2025/26 (+23.7 EUR/MWh), 2021/22 (+22.9) and 2024/25
+(+11.2); the running winter 2026/27 is at +23.9 after ten weeks. All three started from
+below-normal reservoirs (−4 to −6 pp on average) and with less snow than normal (−11 to −19 cm).
+Over the 11 complete winters since 2015/16, winters with below-normal reservoirs averaged a
+premium of +11.1 EUR/MWh, those with above-normal reservoirs +3.4. A deficit alone was not
+enough, though: 2015/16 and 2016/17 had the largest reservoir deficits (−8 and −9 pp) but only
++5 EUR/MWh, because gas was cheap, while 2022/23 had full reservoirs (+11 pp) and still +8.8
+because gas was expensive. Across these winters the premium correlates with the gas price
+(r = 0.64) more than with the fill (−0.37) or snow anomaly (−0.41). The deficits matched the
+high-premium winters, and the gas price decided how high the premium went, in line with RQ1.
 
 **BQ2 (Claudia), analog years.** In week 2026-11-23 Switzerland's reservoirs were 12.6 pp below
 normal, snow depth 12.1 cm below and the last 13 weeks 36 mm drier. The most similar winters were
@@ -680,7 +712,8 @@ changed after the energy crisis. The current reservoir state carries most of the
 26 weeks. Precipitation reaches the reservoirs within a week or two (BQ4), so there is little
 hidden "water in the pipeline" beyond what snow depth already shows. For the coming winter this
 means: reservoirs are below their 10-year range (BQ3), the closest analog winters were followed
-by average to high premiums (BQ2), and the gas price will decide how high. On the technical side,
+by average to high premiums (BQ2), and, as in past winters (BQ1), the gas price will decide how
+high. On the technical side,
 the pipeline absorbed the ENTSO-E 15-minute switch without a break (RQ5).
 
 ---
@@ -718,8 +751,9 @@ but no early guess about which regions matter, and the regional analyses became 
   schema served all models and the dashboard from one set of tables. RQ4: 78 % of all QC flags
   are real errors; the range check is always right, the persistence check needs one fix.
   RQ5: no drift from the resolution switch.
-- **Answers for the personas.** BQ1–BQ5 are published as Gold result tables and shown in the
-  dashboard (`TODO` once built).
+- **Answers for the personas.** BQ2–BQ5 are published as Gold result tables, BQ1 is answered
+  from the Gold views; all five, plus RQ1, RQ2 and the pipeline status, are pages of the Power BI
+  dashboard.
 - **Reproducibility.** Every number in this report comes from code in the repository, every
   change went through a pull request, and the result tables can be rebuilt with two commands.
 
