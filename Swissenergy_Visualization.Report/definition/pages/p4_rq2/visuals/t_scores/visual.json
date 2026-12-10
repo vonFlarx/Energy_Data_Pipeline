@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "t_scores",
   "position": {
-    "x": 972,
-    "y": 676,
+    "x": 1148,
+    "y": 252,
     "z": 6000,
-    "width": 924,
-    "height": 380,
+    "width": 748,
+    "height": 520,
     "tabOrder": 6000
   },
   "visual": {
@@ -23,12 +23,12 @@
                       "Entity": "gold_rq2_scores"
                     }
                   },
-                  "Property": "model"
+                  "Property": "Weeks ahead"
                 }
               },
-              "queryRef": "gold_rq2_scores.model",
-              "nativeQueryRef": "model",
-              "displayName": "Model"
+              "queryRef": "gold_rq2_scores.Weeks ahead",
+              "nativeQueryRef": "Weeks ahead",
+              "displayName": "Weeks ahead"
             },
             {
               "field": {
@@ -38,12 +38,12 @@
                       "Entity": "gold_rq2_scores"
                     }
                   },
-                  "Property": "horizon"
+                  "Property": "Model name"
                 }
               },
-              "queryRef": "gold_rq2_scores.horizon",
-              "nativeQueryRef": "horizon",
-              "displayName": "Weeks ahead"
+              "queryRef": "gold_rq2_scores.Model name",
+              "nativeQueryRef": "Model name",
+              "displayName": "Model"
             },
             {
               "field": {
@@ -77,6 +77,36 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_rq2_scores"
+                  }
+                },
+                "Property": "Weeks ahead"
+              }
+            },
+            "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_rq2_scores"
+                  }
+                },
+                "Property": "Model name"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
       }
     },
     "visualContainerObjects": {
@@ -94,6 +124,21 @@
               "expr": {
                 "Literal": {
                   "Value": "'Error table'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

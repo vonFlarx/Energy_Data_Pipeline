@@ -58,8 +58,8 @@ credentials error: log in again and refresh.
 The finished dashboard is in the repo as a Power BI project:
 `Swissenergy_Visualization.pbip` (report in `Swissenergy_Visualization.Report/`,
 data model in `Swissenergy_Visualization.SemanticModel/`). Pages: 1 Winter premium,
-2 Hydrology by region, 3 RQ1 drivers, 4 RQ2 forecast, 5 Data lake, 6 BQ2 Similar winters,
-7 BQ3 Reservoir band, 8 BQ4 Rain to reservoir, 9 BQ5 Stability.
+2 Hydrology by region, 3 RQ1 drivers, 4 RQ1 robustness, 5 RQ2 forecast, 6 Data lake,
+7 BQ2 Similar winters, 8 BQ3 Reservoir band, 9 BQ4 Rain to reservoir, 10 BQ5 Stability.
 
 1. Install the **Amazon Athena ODBC driver 2.x (64-bit)** from the AWS documentation
    page "Athena ODBC 2.x" (Windows .msi). No data source (DSN) setup is needed: the

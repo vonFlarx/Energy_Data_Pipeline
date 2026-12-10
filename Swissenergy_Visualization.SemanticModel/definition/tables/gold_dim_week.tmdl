@@ -96,6 +96,11 @@ table gold_dim_week
 		summarizeBy: none
 		sortByColumn: 'Month no'
 
+	column Period = IF(gold_dim_week[iso_year] <= 2020, "2015-2020", "2021-2026")
+		dataType: string
+		lineageTag: 9af64723-c197-4fb3-8334-8182dd23e559
+		summarizeBy: none
+
 	partition gold_dim_week = m
 		mode: import
 		source =

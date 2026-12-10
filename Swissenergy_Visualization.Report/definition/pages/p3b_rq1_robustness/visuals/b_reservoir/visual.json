@@ -1,0 +1,112 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b_reservoir",
+  "position": {
+    "x": 24,
+    "y": 136,
+    "z": 1000,
+    "width": 608,
+    "height": 440,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "Specification name"
+                }
+              },
+              "queryRef": "gold_rq1_effects.Specification name",
+              "nativeQueryRef": "Specification name",
+              "displayName": "Model variant"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "Robustness reservoir"
+                }
+              },
+              "queryRef": "gold_rq1_effects.Robustness reservoir",
+              "nativeQueryRef": "Robustness reservoir",
+              "displayName": "Winter effect per SD"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_rq1_effects"
+                  }
+                },
+                "Property": "Specification name"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reservoir fill: always lowers the premium'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

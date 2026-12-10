@@ -115,6 +115,33 @@ table gold_rq1_effects
 		displayFolder: RQ1 (EUR per MWh per SD)
 		lineageTag: 822d98c4-ebd7-41eb-8934-617a6f92e280
 
+	column 'Specification order' = SWITCH(gold_rq1_effects[specification], "base", 1, "2020+", 2, "excl. 2022", 3, "excl. 2021-23", 4, "vs DE", 5, "vs FR", 6, "vs IT_NORD", 7, "NW 13 lags", 8, 99)
+		dataType: int64
+		lineageTag: 4f59049f-e0a4-4ea8-828e-bed259f788d5
+		summarizeBy: none
+		isHidden
+
+	column 'Specification name' = SWITCH(gold_rq1_effects[specification], "base", "Base model", "2020+", "2020 onwards", "excl. 2022", "Without 2022", "excl. 2021-23", "Without 2021-23", "vs DE", "vs Germany", "vs FR", "vs France", "vs IT_NORD", "vs northern Italy", "NW 13 lags", "13-lag errors", gold_rq1_effects[specification])
+		dataType: string
+		lineageTag: 90fe2a3f-ad07-4b5f-89df-fc979f3ec0b4
+		summarizeBy: none
+		sortByColumn: 'Specification order'
+
+	measure 'Robustness reservoir' = CALCULATE(AVERAGE(gold_rq1_effects[effect_per_sd]), gold_rq1_effects[driver] = "Reservoir fill anomaly (pp)", gold_rq1_effects[season] = "winter")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: RQ1 robustness
+		lineageTag: d7f933c9-bda7-4047-b666-b2c813b0f035
+
+	measure 'Robustness snow' = CALCULATE(AVERAGE(gold_rq1_effects[effect_per_sd]), gold_rq1_effects[driver] = "Snow depth anomaly (cm)", gold_rq1_effects[season] = "winter")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: RQ1 robustness
+		lineageTag: 0da483fb-d8fb-4328-83b9-828710ae4265
+
+	measure 'Robustness gas' = CALCULATE(AVERAGE(gold_rq1_effects[effect_per_sd]), gold_rq1_effects[driver] = "European gas price (USD/mmbtu)", gold_rq1_effects[season] = "winter")
+		formatString: +0.0;-0.0;0.0
+		displayFolder: RQ1 robustness
+		lineageTag: 4a192c07-b1cc-4f9f-9121-a1f0c80bef3a
+
 	partition gold_rq1_effects = m
 		mode: import
 		source =

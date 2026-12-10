@@ -1,8 +1,8 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
   "name": "p7_bq3",
-  "displayName": "7 BQ3 Reservoir band",
+  "displayName": "8 BQ3 Reservoir band",
   "displayOption": "FitToPage",
-  "height": 1080,
+  "height": 906,
   "width": 1920
 }

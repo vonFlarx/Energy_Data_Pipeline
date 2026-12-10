@@ -30,7 +30,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Test period 2024-2026. Defaults: Switzerland total, 13 weeks ahead, models trained on 2000-2023.",
+                    "value": "Test period 2024-2026. Defaults: Switzerland total, 13 weeks ahead, models trained on 2015-2023 (2000-2023 as robustness check).",
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#605E5C"

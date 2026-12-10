@@ -72,9 +72,28 @@ table gold_rq2_scores
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	column 'Model order' = SWITCH(gold_rq2_scores[model], "climatology", 1, "persistence", 2, "reservoir", 3, "weather", 4, 9)
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 45391043-b534-4ed4-a219-4935e0d28ab2
+		summarizeBy: none
+
+	column 'Model name' = SWITCH(gold_rq2_scores[model], "climatology", "Normal year", "persistence", "Persistence", "reservoir", "Reservoir only", "weather", "Reservoir + weather", gold_rq2_scores[model])
+		dataType: string
+		lineageTag: 5cc331d0-45a3-411c-a666-e19cbfbb4822
+		summarizeBy: none
+		sortByColumn: 'Model order'
+
+	column 'Weeks ahead' = FORMAT(gold_rq2_scores[horizon], "0") & " wk"
+		dataType: string
+		lineageTag: 65fa3f05-cac5-497d-99e9-881c536d11b9
+		summarizeBy: none
+		sortByColumn: horizon
+
 	measure 'Forecast MAE' =
 			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2000-2023")
+			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2015-2023")
 			RETURN CALCULATE(AVERAGE(gold_rq2_scores[mae]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
 		formatString: 0.00
 		displayFolder: RQ2 errors (pp)
@@ -82,7 +101,7 @@ table gold_rq2_scores
 
 	measure 'Forecast RMSE' =
 			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2000-2023")
+			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2015-2023")
 			RETURN CALCULATE(AVERAGE(gold_rq2_scores[rmse]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
 		formatString: 0.00
 		displayFolder: RQ2 errors (pp)

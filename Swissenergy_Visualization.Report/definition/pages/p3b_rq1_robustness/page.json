@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "p3b_rq1_robustness",
+  "displayName": "4 RQ1 robustness",
+  "displayOption": "FitToPage",
+  "height": 600,
+  "width": 1920
+}
