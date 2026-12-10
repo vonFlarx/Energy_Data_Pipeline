@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 748.3559011838536,
+            "y": 0
+          },
+          "nodeIndex": "gold_dim_week",
+          "nodeLineageTag": "71d0480d-a7ec-48fa-88ba-cf74e271279c",
+          "size": {
+            "height": 303.00532923925573,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 299.50266461962786,
+            "y": 85.96932198157259
+          },
+          "nodeIndex": "gold_hydro_weekly",
+          "nodeLineageTag": "599bd73b-d07c-4098-ab17-0d66523c30b7",
+          "size": {
+            "height": 583.275962595018,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 579.2746651779112,
+            "y": 357.97061939867945
+          },
+          "nodeIndex": "gold_rq1_effects",
+          "nodeLineageTag": "8d08479a-7ea7-4d2c-ba95-a902997dbd2f",
+          "size": {
+            "height": 404.29065289567825,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 853.4093331472388,
+            "y": 368.4266182821128
+          },
+          "nodeIndex": "gold_rq2_predictions",
+          "nodeLineageTag": "b0ef4941-4078-45e7-93b2-a269dcd0e66e",
+          "size": {
+            "height": 396.0626534539616,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1138.8186662944777,
+            "y": 335.32795757046813
+          },
+          "nodeIndex": "gold_rq2_scores",
+          "nodeLineageTag": "31113902-cdf2-42a2-9da2-c3263e0423cb",
+          "size": {
+            "height": 352.33198939261706,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "v_pipeline_status",
+          "nodeLineageTag": "62976c32-4541-40bc-a626-404c80f04064",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1463.567767231516,
+            "y": 0
+          },
+          "nodeIndex": "v_weekly_wide",
+          "nodeLineageTag": "93cb7716-7f19-4b54-9466-bcb9274cb274",
+          "size": {
+            "height": 686.1572823434574,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 70.95554390096882,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

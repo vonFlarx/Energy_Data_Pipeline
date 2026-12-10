@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_qcshare",
+  "position": {
+    "x": 1288,
+    "y": 124,
+    "z": 3000,
+    "width": 608,
+    "height": 104,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "QC flagged share"
+                }
+              },
+              "queryRef": "v_pipeline_status.QC flagged share",
+              "nativeQueryRef": "QC flagged share",
+              "displayName": "Share flagged"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

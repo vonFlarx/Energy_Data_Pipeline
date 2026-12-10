@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_season",
+  "position": {
+    "x": 972,
+    "y": 676,
+    "z": 8000,
+    "width": 924,
+    "height": 380,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_week"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "gold_dim_week.Month",
+              "nativeQueryRef": "Month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Reservoir fill %"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Reservoir fill %",
+              "nativeQueryRef": "Reservoir fill %",
+              "displayName": "Reservoir fill (%)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_dim_week"
+                  }
+                },
+                "Property": "Month"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Seasonal cycle: average fill by month'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

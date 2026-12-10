@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_fill",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 6000,
+    "width": 1872,
+    "height": 400,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_week"
+                    }
+                  },
+                  "Property": "week_start"
+                }
+              },
+              "queryRef": "gold_dim_week.week_start",
+              "nativeQueryRef": "week_start",
+              "displayName": "Week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Reservoir fill %"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Reservoir fill %",
+              "nativeQueryRef": "Reservoir fill %",
+              "displayName": "Reservoir fill (%)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reservoir fill level (% of capacity, end of week)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

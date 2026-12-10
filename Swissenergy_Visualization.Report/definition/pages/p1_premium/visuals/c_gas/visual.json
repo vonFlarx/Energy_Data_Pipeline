@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_gas",
+  "position": {
+    "x": 1608,
+    "y": 124,
+    "z": 5000,
+    "width": 264,
+    "height": 104,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "Gas price EU"
+                }
+              },
+              "queryRef": "v_weekly_wide.Gas price EU",
+              "nativeQueryRef": "Gas price EU",
+              "displayName": "EU gas (USD/mmbtu)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

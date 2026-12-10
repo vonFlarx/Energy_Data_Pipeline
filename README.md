@@ -89,5 +89,5 @@ docs/              architecture/ (diagram), dashboard_connection.md, presentatio
 - [x] Architecture diagram ([docs/architecture/architecture.png](docs/architecture/architecture.png)) and presentation outline ([docs/presentation_outline.md](docs/presentation_outline.md))
 - [x] Business questions BQ2-BQ5, RQ1 validation, RQ5 switch analysis (`analysis/business_questions.py`, `rq1_validation.py`, `rq5_resolution_switch.py` -> `analysis/bq_results.md`, `rq1_validation.md`, `rq5_results.md`; dashboard tables `gold_bq*` via `scripts/publish_results.py`)
 - [ ] RQ4 precision: 200 manual reviews in `docs/qc_review/qc_review_sample.csv`, then `python scripts/qc_review_sample.py score`
-- [ ] Dashboard (Power BI on Athena, see [docs/dashboard_connection.md](docs/dashboard_connection.md))
+- [x] Dashboard: Power BI project `Swissenergy_Visualization.pbip` on Athena, 9 pages (premium, hydrology, RQ1, RQ2, data lake, BQ2-BQ5); setup in [docs/dashboard_connection.md](docs/dashboard_connection.md)
 - [ ] GitHub Actions deployment (OIDC)

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "t_effects",
+  "position": {
+    "x": 24,
+    "y": 716,
+    "z": 3000,
+    "width": 1872,
+    "height": 340,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "specification"
+                }
+              },
+              "queryRef": "gold_rq1_effects.specification",
+              "nativeQueryRef": "specification",
+              "displayName": "Specification"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "driver"
+                }
+              },
+              "queryRef": "gold_rq1_effects.driver",
+              "nativeQueryRef": "driver",
+              "displayName": "Driver"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "season"
+                }
+              },
+              "queryRef": "gold_rq1_effects.season",
+              "nativeQueryRef": "season",
+              "displayName": "Season"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "effect_per_sd"
+                }
+              },
+              "queryRef": "gold_rq1_effects.effect_per_sd",
+              "nativeQueryRef": "effect_per_sd",
+              "displayName": "Effect per SD"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "ci_low_per_sd"
+                }
+              },
+              "queryRef": "gold_rq1_effects.ci_low_per_sd",
+              "nativeQueryRef": "ci_low_per_sd",
+              "displayName": "95% CI low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "ci_high_per_sd"
+                }
+              },
+              "queryRef": "gold_rq1_effects.ci_high_per_sd",
+              "nativeQueryRef": "ci_high_per_sd",
+              "displayName": "95% CI high"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "p_value"
+                }
+              },
+              "queryRef": "gold_rq1_effects.p_value",
+              "nativeQueryRef": "p_value",
+              "displayName": "p-value"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "r2"
+                }
+              },
+              "queryRef": "gold_rq1_effects.r2",
+              "nativeQueryRef": "r2",
+              "displayName": "R\u00b2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "n_weeks"
+                }
+              },
+              "queryRef": "gold_rq1_effects.n_weeks",
+              "nativeQueryRef": "n_weeks",
+              "displayName": "Weeks"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'All specifications with 95% confidence intervals'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

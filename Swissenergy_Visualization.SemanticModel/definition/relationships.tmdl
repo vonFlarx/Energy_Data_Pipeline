@@ -1,0 +1,24 @@
+relationship 0ebe91ea-7673-43b6-958c-da7a815c930c
+	fromColumn: v_weekly_wide.week_start
+	toColumn: gold_dim_week.week_start
+
+relationship d81ffb26-5066-4b03-a841-41a95f80d944
+	fromColumn: gold_hydro_weekly.week_start
+	toColumn: gold_dim_week.week_start
+
+relationship 687bdebe-9533-4af5-b0ab-2a6da1adcfdf
+	fromColumn: gold_rq2_predictions.target_week
+	toColumn: gold_dim_week.week_start
+
+relationship dfe37562-a4b4-48d8-a8d5-afda90e95f2f
+	fromColumn: gold_hydro_weekly.region
+	toColumn: dim_region.region
+
+relationship a7c451ab-5e05-4869-adb2-7f987ce83b4e
+	fromColumn: gold_rq2_predictions.region
+	toColumn: dim_region.region
+
+relationship e304094a-c9de-4e8a-a31f-11d19fedcddb
+	fromColumn: gold_rq2_scores.region
+	toColumn: dim_region.region
+

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_top3",
+  "position": {
+    "x": 1540,
+    "y": 124,
+    "z": 5000,
+    "width": 355,
+    "height": 120,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Premium of 3 closest winters"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Premium of 3 closest winters",
+              "nativeQueryRef": "Premium of 3 closest winters",
+              "displayName": "Premium of the 3 closest winters (EUR/MWh)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

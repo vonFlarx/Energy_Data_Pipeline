@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_snowanom",
+  "position": {
+    "x": 1608,
+    "y": 124,
+    "z": 5000,
+    "width": 264,
+    "height": 104,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_hydro_weekly"
+                    }
+                  },
+                  "Property": "Snow depth anomaly cm"
+                }
+              },
+              "queryRef": "gold_hydro_weekly.Snow depth anomaly cm",
+              "nativeQueryRef": "Snow depth anomaly cm",
+              "displayName": "Snow depth vs. normal (cm)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

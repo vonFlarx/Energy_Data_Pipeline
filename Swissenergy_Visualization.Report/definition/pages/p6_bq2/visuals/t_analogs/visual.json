@@ -1,0 +1,167 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "t_analogs",
+  "position": {
+    "x": 1092,
+    "y": 268,
+    "z": 7000,
+    "width": 804,
+    "height": 788,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "rank"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.rank",
+              "nativeQueryRef": "rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "Winter"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.Winter",
+              "nativeQueryRef": "Winter"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "distance"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.distance",
+              "nativeQueryRef": "distance",
+              "displayName": "Distance"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "fill_anom"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.fill_anom",
+              "nativeQueryRef": "fill_anom",
+              "displayName": "Fill (pp)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "snow_anom_4w"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.snow_anom_4w",
+              "nativeQueryRef": "snow_anom_4w",
+              "displayName": "Snow (cm)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "precip_anom_13w"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.precip_anom_13w",
+              "nativeQueryRef": "precip_anom_13w",
+              "displayName": "Precip (mm)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq2_analog_years"
+                    }
+                  },
+                  "Property": "premium_rest_of_winter"
+                }
+              },
+              "queryRef": "gold_bq2_analog_years.premium_rest_of_winter",
+              "nativeQueryRef": "premium_rest_of_winter",
+              "displayName": "Premium rest of winter"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_bq2_analog_years"
+                  }
+                },
+                "Property": "rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ranking of all past winters'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

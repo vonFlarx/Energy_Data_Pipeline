@@ -1,0 +1,74 @@
+table gold_bq4_lag_profile
+	lineageTag: eec75f5f-9b83-4066-9a49-73ff685f6689
+
+	column region
+		dataType: string
+		lineageTag: e482490e-904b-4b04-a175-1ac2149507e9
+		summarizeBy: none
+		sourceColumn: region
+
+	column season
+		dataType: string
+		lineageTag: 5ce7a6ad-1f3c-4927-be29-b568cc4d0796
+		summarizeBy: none
+		sourceColumn: season
+
+	column lag_weeks
+		dataType: int64
+		formatString: 0
+		lineageTag: 22ba4d10-ade5-4da2-b29a-fdbfd2551be3
+		summarizeBy: none
+		sourceColumn: lag_weeks
+
+	column corr
+		dataType: double
+		lineageTag: 677c5996-fb8c-4333-bb9d-f18f0c67c275
+		summarizeBy: none
+		sourceColumn: corr
+
+	column n
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cb68f7c-3c04-4315-9a70-2488feb7dd52
+		summarizeBy: none
+		sourceColumn: n
+
+	column sig_threshold
+		dataType: double
+		lineageTag: bdea3a04-76a2-40b6-8682-e860b03e7763
+		summarizeBy: none
+		sourceColumn: sig_threshold
+
+	column 'Region order' = LOOKUPVALUE(dim_region[sort_order], dim_region[region], gold_bq4_lag_profile[region])
+		dataType: int64
+		lineageTag: 1261b21f-1517-4d3f-b6f3-04f5f4e2e94d
+		summarizeBy: none
+		isHidden
+
+	column 'Region name' = LOOKUPVALUE(dim_region[Region name], dim_region[region], gold_bq4_lag_profile[region])
+		dataType: string
+		lineageTag: 7cda1bdc-a3b6-46d6-8a19-d9a7177a0c9b
+		summarizeBy: none
+		sortByColumn: 'Region order'
+
+	measure 'Lag correlation summer' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "summer")
+		formatString: 0.00
+		displayFolder: BQ4 lag profile
+		lineageTag: af3dd80f-f337-4a3d-9052-8d8514e91513
+
+	measure 'Lag correlation winter' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "winter")
+		formatString: 0.00
+		displayFolder: BQ4 lag profile
+		lineageTag: 30b14471-56ad-4994-9a22-c42402ac4c08
+
+	partition gold_bq4_lag_profile = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    gold_bq4_lag_profile_Table = swissenergy_Schema{[Name="gold_bq4_lag_profile",Kind="Table"]}[Data]
+				in
+				    gold_bq4_lag_profile_Table
+

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_prices",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 6000,
+    "width": 1872,
+    "height": 400,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_week"
+                    }
+                  },
+                  "Property": "week_start"
+                }
+              },
+              "queryRef": "gold_dim_week.week_start",
+              "nativeQueryRef": "week_start",
+              "displayName": "Week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "CH price"
+                }
+              },
+              "queryRef": "v_weekly_wide.CH price",
+              "nativeQueryRef": "CH price",
+              "displayName": "Switzerland"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "DE price"
+                }
+              },
+              "queryRef": "v_weekly_wide.DE price",
+              "nativeQueryRef": "DE price",
+              "displayName": "Germany"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "FR price"
+                }
+              },
+              "queryRef": "v_weekly_wide.FR price",
+              "nativeQueryRef": "FR price",
+              "displayName": "France"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_weekly_wide"
+                    }
+                  },
+                  "Property": "IT-Nord price"
+                }
+              },
+              "queryRef": "v_weekly_wide.IT-Nord price",
+              "nativeQueryRef": "IT-Nord price",
+              "displayName": "Italy North"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Weekly price by country (EUR/MWh)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

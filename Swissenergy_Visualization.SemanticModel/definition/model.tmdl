@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["v_weekly_wide","gold_hydro_weekly","gold_dim_week","gold_rq1_effects","gold_rq2_predictions","gold_rq2_scores","v_pipeline_status"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table v_weekly_wide
+ref table gold_hydro_weekly
+ref table gold_dim_week
+ref table gold_rq1_effects
+ref table gold_rq2_predictions
+ref table gold_rq2_scores
+ref table v_pipeline_status
+ref table dim_region
+ref table gold_bq5_rolling_effects
+ref table gold_bq4_lag_profile
+ref table gold_bq3_reservoir_band
+ref table gold_bq2_analog_years
+
+ref cultureInfo en-US
+

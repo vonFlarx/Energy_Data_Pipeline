@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_mae",
+  "position": {
+    "x": 24,
+    "y": 676,
+    "z": 5000,
+    "width": 924,
+    "height": 380,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "horizon"
+                }
+              },
+              "queryRef": "gold_rq2_scores.horizon",
+              "nativeQueryRef": "horizon",
+              "displayName": "Weeks ahead"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "model"
+                }
+              },
+              "queryRef": "gold_rq2_scores.model",
+              "nativeQueryRef": "model",
+              "displayName": "Model"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq2_scores"
+                    }
+                  },
+                  "Property": "Forecast MAE"
+                }
+              },
+              "queryRef": "gold_rq2_scores.Forecast MAE",
+              "nativeQueryRef": "Forecast MAE",
+              "displayName": "Mean absolute error (pp)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_rq2_scores"
+                  }
+                },
+                "Property": "horizon"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecast error by horizon (lower is better)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

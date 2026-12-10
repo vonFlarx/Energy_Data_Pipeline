@@ -1,0 +1,912 @@
+table v_weekly_wide
+	lineageTag: 93cb7716-7f19-4b54-9466-bcb9274cb274
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5bd71343-9e76-48ab-9fe3-46c8b726388a
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column temp_mean_c_wallis
+		dataType: double
+		lineageTag: 6816407b-8673-4dca-b97b-49758f27d519
+		summarizeBy: sum
+		sourceColumn: temp_mean_c_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_mean_c_graubuenden
+		dataType: double
+		lineageTag: 4bbbb1e5-ebf6-4cb1-8623-cc9decd6682d
+		summarizeBy: sum
+		sourceColumn: temp_mean_c_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_mean_c_tessin
+		dataType: double
+		lineageTag: a2a9db68-c737-461d-9fd5-45474a9e09f2
+		summarizeBy: sum
+		sourceColumn: temp_mean_c_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_mean_c_uebrigch
+		dataType: double
+		lineageTag: c527a957-8d8f-411c-a9e5-9b4b72f3cc30
+		summarizeBy: sum
+		sourceColumn: temp_mean_c_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_mean_c_totalch
+		dataType: double
+		lineageTag: 780d8606-1007-4595-a493-dbafe23a43d1
+		summarizeBy: sum
+		sourceColumn: temp_mean_c_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c_wallis
+		dataType: double
+		lineageTag: 1239473e-dc22-4318-8eff-dd65e40197a2
+		summarizeBy: sum
+		sourceColumn: temp_anom_c_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c_graubuenden
+		dataType: double
+		lineageTag: b62269b5-ac27-4b5f-8fae-4c734787ceb5
+		summarizeBy: sum
+		sourceColumn: temp_anom_c_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c_tessin
+		dataType: double
+		lineageTag: 5bf39025-7299-443e-a871-a8d6a8b42efe
+		summarizeBy: sum
+		sourceColumn: temp_anom_c_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c_uebrigch
+		dataType: double
+		lineageTag: 42abe64f-cc26-43ad-bfa7-f560ecf2d2ba
+		summarizeBy: sum
+		sourceColumn: temp_anom_c_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temp_anom_c_totalch
+		dataType: double
+		lineageTag: 003364bb-d447-4532-a4c3-a356505e7013
+		summarizeBy: sum
+		sourceColumn: temp_anom_c_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm_wallis
+		dataType: double
+		lineageTag: 4604d64e-4b31-485e-9cd2-1c5e0bd4aa67
+		summarizeBy: sum
+		sourceColumn: precip_mm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm_graubuenden
+		dataType: double
+		lineageTag: 61829636-433b-42a0-90b6-475231a3ab9c
+		summarizeBy: sum
+		sourceColumn: precip_mm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm_tessin
+		dataType: double
+		lineageTag: 36d1e952-b1a5-4256-a5ed-58ef5f3e8c0c
+		summarizeBy: sum
+		sourceColumn: precip_mm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm_uebrigch
+		dataType: double
+		lineageTag: e1daf983-9205-456a-ac49-1bd3991d797c
+		summarizeBy: sum
+		sourceColumn: precip_mm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_mm_totalch
+		dataType: double
+		lineageTag: f2b9c084-6ab3-493f-a570-83ed5a2e1193
+		summarizeBy: sum
+		sourceColumn: precip_mm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm_wallis
+		dataType: double
+		lineageTag: 1d0aba5e-0187-4a64-b62c-e27090361ffe
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm_graubuenden
+		dataType: double
+		lineageTag: 950b41e2-2afc-44ce-bc0f-33cf63b930c2
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm_tessin
+		dataType: double
+		lineageTag: 653c7bf3-56e9-450c-a62a-fd0e00192fe4
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm_uebrigch
+		dataType: double
+		lineageTag: 309c51c3-8682-4bd2-9297-44ff85456c6e
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precip_anom_mm_totalch
+		dataType: double
+		lineageTag: 84c92cf8-8a62-4b66-9a33-07a04cbf9b8d
+		summarizeBy: sum
+		sourceColumn: precip_anom_mm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_cm_wallis
+		dataType: double
+		lineageTag: 051abcd9-1947-4f79-8fd1-abb5a1cb9cc0
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_cm_graubuenden
+		dataType: double
+		lineageTag: 041cf1a4-9271-4d16-a822-7f0b5bb736b2
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_cm_tessin
+		dataType: double
+		lineageTag: 93bb4051-3ce2-42d8-b481-b783c67dd2d5
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_cm_uebrigch
+		dataType: double
+		lineageTag: 3c282c17-5e1a-49b4-9d53-dcf4aa763034
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_cm_totalch
+		dataType: double
+		lineageTag: b602ab4c-cea3-4b74-9c4a-aec8df0b48bb
+		summarizeBy: sum
+		sourceColumn: snow_depth_cm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm_wallis
+		dataType: double
+		lineageTag: 257ac6c8-537b-4d48-bbd7-a411d86ae01f
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm_graubuenden
+		dataType: double
+		lineageTag: e67230d1-98ee-406b-a533-0d21be282edc
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm_tessin
+		dataType: double
+		lineageTag: 51d25379-10dc-4858-951b-8e133946be6b
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm_uebrigch
+		dataType: double
+		lineageTag: 5294e4c3-6eeb-484b-853b-52ed6cf47987
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column snow_depth_anom_cm_totalch
+		dataType: double
+		lineageTag: 6734ea56-e300-48f9-be3d-80e606be6b19
+		summarizeBy: sum
+		sourceColumn: snow_depth_anom_cm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_cm_wallis
+		dataType: double
+		lineageTag: 2218b930-e9d5-4990-8359-ad4511665b72
+		summarizeBy: sum
+		sourceColumn: new_snow_cm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_cm_graubuenden
+		dataType: double
+		lineageTag: 4fb6abe3-1264-45b4-9900-8c778686b23e
+		summarizeBy: sum
+		sourceColumn: new_snow_cm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_cm_tessin
+		dataType: double
+		lineageTag: d761cc50-6251-43b1-bdcc-ed6515cf4bf3
+		summarizeBy: sum
+		sourceColumn: new_snow_cm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_cm_uebrigch
+		dataType: double
+		lineageTag: 53219179-8898-4626-bbba-b7ec091cf693
+		summarizeBy: sum
+		sourceColumn: new_snow_cm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_cm_totalch
+		dataType: double
+		lineageTag: 0f40309d-1598-4efa-98fd-d2e49c95fb5e
+		summarizeBy: sum
+		sourceColumn: new_snow_cm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm_wallis
+		dataType: double
+		lineageTag: 3626014b-2760-4637-b841-68a02ad44914
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm_graubuenden
+		dataType: double
+		lineageTag: f6dfaff0-43b1-42f8-9e1e-bbc8c26b8b8b
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm_tessin
+		dataType: double
+		lineageTag: 489f6187-9d3f-47c6-a87a-74eab912a9d4
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm_uebrigch
+		dataType: double
+		lineageTag: 8bcd2910-0410-4743-aeab-679147919428
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_snow_anom_cm_totalch
+		dataType: double
+		lineageTag: 597784d3-e48f-49ef-b068-801374cd8768
+		summarizeBy: sum
+		sourceColumn: new_snow_anom_cm_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_pct_wallis
+		dataType: double
+		lineageTag: 1606c0ac-7dba-4ddd-930a-94e5e91631f5
+		summarizeBy: sum
+		sourceColumn: fill_end_pct_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_pct_graubuenden
+		dataType: double
+		lineageTag: 311cdb3f-d930-46b6-a55a-93ff794e3e43
+		summarizeBy: sum
+		sourceColumn: fill_end_pct_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_pct_tessin
+		dataType: double
+		lineageTag: d2fd9ffe-64cf-4385-a48f-e952779463cd
+		summarizeBy: sum
+		sourceColumn: fill_end_pct_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_pct_uebrigch
+		dataType: double
+		lineageTag: 511db89f-4cb2-4d9a-9ec8-4eef211fbc9c
+		summarizeBy: sum
+		sourceColumn: fill_end_pct_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_pct_totalch
+		dataType: double
+		lineageTag: ed803da6-9a76-483e-bcd0-26270f8c1454
+		summarizeBy: sum
+		sourceColumn: fill_end_pct_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp_wallis
+		dataType: double
+		lineageTag: 79129086-d79f-4bc4-821f-e07d684a6af0
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp_graubuenden
+		dataType: double
+		lineageTag: 1486b560-dcab-41e4-b070-dbd2065144fd
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp_tessin
+		dataType: double
+		lineageTag: e642039b-cb17-475a-8f15-0d90d07246dd
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp_uebrigch
+		dataType: double
+		lineageTag: df3995fd-3439-474a-abee-47dc0cdf875e
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fill_end_anom_pp_totalch
+		dataType: double
+		lineageTag: b0ca7759-a65f-4430-8d14-e2f921fe233e
+		summarizeBy: sum
+		sourceColumn: fill_end_anom_pp_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stored_change_gwh_wallis
+		dataType: int64
+		formatString: 0
+		lineageTag: 24cf73ea-0856-4bc5-bb9b-60760cacd17c
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh_wallis
+
+		annotation SummarizationSetBy = Automatic
+
+	column stored_change_gwh_graubuenden
+		dataType: int64
+		formatString: 0
+		lineageTag: 6da3628c-1f3e-4672-b439-bd9d7423fe72
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh_graubuenden
+
+		annotation SummarizationSetBy = Automatic
+
+	column stored_change_gwh_tessin
+		dataType: int64
+		formatString: 0
+		lineageTag: 637bf6e9-785a-4ce1-9acf-2a2aa12686f3
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh_tessin
+
+		annotation SummarizationSetBy = Automatic
+
+	column stored_change_gwh_uebrigch
+		dataType: int64
+		formatString: 0
+		lineageTag: f3f2b789-fc6a-4bfe-a7c9-d17390f1d68d
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh_uebrigch
+
+		annotation SummarizationSetBy = Automatic
+
+	column stored_change_gwh_totalch
+		dataType: int64
+		formatString: 0
+		lineageTag: ea90f135-82e0-416b-9210-fe8a6b35159d
+		summarizeBy: sum
+		sourceColumn: stored_change_gwh_totalch
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 71c07aaf-5c84-4bcb-bc0c-8911f02152a9
+		summarizeBy: none
+		sourceColumn: iso_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_week
+		dataType: int64
+		formatString: 0
+		lineageTag: f4bb3489-c6e7-482a-b5f6-d41c44fde2eb
+		summarizeBy: none
+		sourceColumn: iso_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4a5df89e-307e-4a42-a8e3-bc99a8dc104c
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hydro_year
+		dataType: int64
+		formatString: 0
+		lineageTag: bc4dbe67-0c7d-4caf-90dd-7cee2b4eb3c8
+		summarizeBy: none
+		sourceColumn: hydro_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_winter
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 453e2efb-57b3-4aea-a6e8-a49b3e3021f4
+		summarizeBy: none
+		sourceColumn: is_winter
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_2022
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e123abda-89d8-4d97-b365-ed86013dc734
+		summarizeBy: none
+		sourceColumn: is_2022
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_ch_eur_mwh
+		dataType: double
+		lineageTag: 07ef2ff5-3ff3-4ef3-a67b-f1b6c9cf5ea9
+		summarizeBy: sum
+		sourceColumn: price_ch_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_de_eur_mwh
+		dataType: double
+		lineageTag: 9caf912b-f4a3-4456-9b02-dcd8eea41605
+		summarizeBy: sum
+		sourceColumn: price_de_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_fr_eur_mwh
+		dataType: double
+		lineageTag: e628d0ef-8efb-4c86-81ea-702449f03cae
+		summarizeBy: sum
+		sourceColumn: price_fr_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_it_nord_eur_mwh
+		dataType: double
+		lineageTag: 75315e77-cb9b-44fb-817e-1f1c2d1f8687
+		summarizeBy: sum
+		sourceColumn: price_it_nord_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premium_vs_de_eur_mwh
+		dataType: double
+		lineageTag: dc5dda61-19a7-4a4a-8abc-b79d9f5bf6c9
+		summarizeBy: sum
+		sourceColumn: premium_vs_de_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premium_vs_fr_eur_mwh
+		dataType: double
+		lineageTag: 09223db5-acc3-4a17-9ba4-e9184e3c83d1
+		summarizeBy: sum
+		sourceColumn: premium_vs_fr_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premium_vs_it_nord_eur_mwh
+		dataType: double
+		lineageTag: a38afe4d-e838-4157-9409-afa2329d1084
+		summarizeBy: sum
+		sourceColumn: premium_vs_it_nord_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column premium_vs_neighbours_eur_mwh
+		dataType: double
+		lineageTag: 946a508b-c7d1-4616-94bc-1778542994bc
+		summarizeBy: sum
+		sourceColumn: premium_vs_neighbours_eur_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ch_price_hours
+		dataType: double
+		lineageTag: 042d15a6-9187-4b78-bf8d-4fdb9e31c68d
+		summarizeBy: sum
+		sourceColumn: ch_price_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_mean_mw
+		dataType: double
+		lineageTag: a5ef7b35-4036-4d78-a33b-33ff83928632
+		summarizeBy: sum
+		sourceColumn: load_mean_mw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column load_mwh
+		dataType: double
+		lineageTag: f682c551-6a33-4ae0-a2ff-7de8a0aa267f
+		summarizeBy: sum
+		sourceColumn: load_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_total_mwh
+		dataType: double
+		lineageTag: 0b0b7e3c-b9e6-46db-b3d8-0a594209e9e9
+		summarizeBy: sum
+		sourceColumn: gen_total_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_hydro_reservoir_mwh
+		dataType: double
+		lineageTag: 58dbd1e4-d75d-48be-9aae-73e1611a2468
+		summarizeBy: sum
+		sourceColumn: gen_hydro_reservoir_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_hydro_ror_mwh
+		dataType: double
+		lineageTag: ee1dede0-fe3a-4dd9-af99-743e01d4584f
+		summarizeBy: sum
+		sourceColumn: gen_hydro_ror_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_hydro_pumped_mwh
+		dataType: double
+		lineageTag: 7f91f2aa-473c-4023-bf51-9748f075eb61
+		summarizeBy: sum
+		sourceColumn: gen_hydro_pumped_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_nuclear_mwh
+		dataType: double
+		lineageTag: b6e6fadc-cc07-421f-8bf8-d9de7a4bdead
+		summarizeBy: sum
+		sourceColumn: gen_nuclear_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_solar_mwh
+		dataType: double
+		lineageTag: ebfcda7c-e221-4bd2-8193-3a936b8a6ea4
+		summarizeBy: sum
+		sourceColumn: gen_solar_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_wind_mwh
+		dataType: double
+		lineageTag: b3c8cc51-a094-42c5-8e7b-23fb1f127f39
+		summarizeBy: sum
+		sourceColumn: gen_wind_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_fossil_gas_mwh
+		dataType: double
+		lineageTag: ef8b1f8b-6362-4533-9eb2-7d82f7846555
+		summarizeBy: sum
+		sourceColumn: gen_fossil_gas_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gen_other_mwh
+		dataType: double
+		lineageTag: 278719ff-6e2f-4ea4-bb7f-d2678ecf7e8b
+		summarizeBy: sum
+		sourceColumn: gen_other_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pump_consumption_mwh
+		dataType: double
+		lineageTag: e0b60f9c-6353-46cc-ba9b-9c98424a9e8b
+		summarizeBy: sum
+		sourceColumn: pump_consumption_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gas_eu_usd_mmbtu
+		dataType: double
+		lineageTag: a78029dc-a1cc-4bab-b6b0-1550941448b3
+		summarizeBy: sum
+		sourceColumn: gas_eu_usd_mmbtu
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gas_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f9f5b847-1389-4ffc-9c61-c2377c7b1870
+		summarizeBy: none
+		sourceColumn: gas_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	measure 'CH price' = AVERAGE(v_weekly_wide[price_ch_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: db4e2b61-1dec-4d9f-a173-107d89ac3ad5
+
+	measure 'DE price' = AVERAGE(v_weekly_wide[price_de_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: a85acbcf-916f-4367-acd9-eca2acbc9a07
+
+	measure 'FR price' = AVERAGE(v_weekly_wide[price_fr_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: e312f710-e4d5-4b99-bb2b-44a25822a5bf
+
+	measure 'IT-Nord price' = AVERAGE(v_weekly_wide[price_it_nord_eur_mwh])
+		formatString: 0.0
+		displayFolder: Prices (EUR per MWh)
+		lineageTag: f389a304-d151-4c97-99e3-6609feccaddd
+
+	measure 'Premium vs neighbours' = AVERAGE(v_weekly_wide[premium_vs_neighbours_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: 0d803c71-b256-47bf-b51e-e4a2240516cd
+
+	measure 'Premium vs DE' = AVERAGE(v_weekly_wide[premium_vs_de_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: c1e89f94-bc40-434c-8c62-4fbdf6fa1722
+
+	measure 'Premium vs FR' = AVERAGE(v_weekly_wide[premium_vs_fr_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: fc588c55-f7e4-4990-bb3c-927a090a01a6
+
+	measure 'Premium vs IT-Nord' = AVERAGE(v_weekly_wide[premium_vs_it_nord_eur_mwh])
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: ef2e33e4-ecae-4df3-bdb0-731fe8cf0af4
+
+	measure 'Winter premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = TRUE()))
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: b67447ab-725b-44be-ac2e-fc73f67a7241
+
+	measure 'Summer premium' = CALCULATE([Premium vs neighbours], KEEPFILTERS(gold_dim_week[is_winter] = FALSE()))
+		formatString: 0.0
+		displayFolder: Premium (EUR per MWh)
+		lineageTag: dca988af-e959-486d-95b6-9d446fbf93ab
+
+	measure 'Gas price EU' = AVERAGE(v_weekly_wide[gas_eu_usd_mmbtu])
+		formatString: 0.00
+		displayFolder: Gas (USD per mmbtu)
+		lineageTag: cd4f0dee-6a0c-4f21-ab22-6ae30d0b2c25
+
+	partition v_weekly_wide = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    v_weekly_wide_Table = swissenergy_Schema{[Name="v_weekly_wide",Kind="Table"]}[Data]
+				in
+				    v_weekly_wide_Table
+

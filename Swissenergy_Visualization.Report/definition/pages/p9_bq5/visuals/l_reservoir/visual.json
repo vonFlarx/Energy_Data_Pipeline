@@ -1,0 +1,167 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_reservoir",
+  "position": {
+    "x": 24,
+    "y": 124,
+    "z": 1000,
+    "width": 608,
+    "height": 932,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "window_mid"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.window_mid",
+              "nativeQueryRef": "window_mid",
+              "displayName": "Window centre"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Reservoir CI high"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Reservoir CI high",
+              "nativeQueryRef": "Reservoir CI high",
+              "displayName": "95% CI high"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Reservoir effect"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Reservoir effect",
+              "nativeQueryRef": "Reservoir effect",
+              "displayName": "Winter effect"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq5_rolling_effects"
+                    }
+                  },
+                  "Property": "Reservoir CI low"
+                }
+              },
+              "queryRef": "gold_bq5_rolling_effects.Reservoir CI low",
+              "nativeQueryRef": "Reservoir CI low",
+              "displayName": "95% CI low"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9dc8f7'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Reservoir CI high"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#257de0'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Reservoir effect"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9dc8f7'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq5_rolling_effects.Reservoir CI low"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reservoir fill (per pp)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+table gold_rq1_effects
+	lineageTag: 8d08479a-7ea7-4d2c-ba95-a902997dbd2f
+
+	column specification
+		dataType: string
+		lineageTag: bd38a706-f787-46d3-8487-22aa2b6e7df6
+		summarizeBy: none
+		sourceColumn: specification
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver
+		dataType: string
+		lineageTag: ba135348-dd6e-47e3-ac4a-061db8476d37
+		summarizeBy: none
+		sourceColumn: driver
+
+		annotation SummarizationSetBy = Automatic
+
+	column season
+		dataType: string
+		lineageTag: 568fdb71-ecc5-40db-bea9-8dfd00fe9e36
+		summarizeBy: none
+		sourceColumn: season
+
+		annotation SummarizationSetBy = Automatic
+
+	column effect_per_unit
+		dataType: double
+		lineageTag: c1cd799c-2095-4f8f-96cf-f42947c543d8
+		summarizeBy: sum
+		sourceColumn: effect_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column effect_per_sd
+		dataType: double
+		lineageTag: f2564fd8-fb4d-442e-829a-86473d8f7f61
+		summarizeBy: sum
+		sourceColumn: effect_per_sd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ci_low_per_sd
+		dataType: double
+		lineageTag: a80cafcf-59b9-4f12-b065-1040c9c4c8c6
+		summarizeBy: sum
+		sourceColumn: ci_low_per_sd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ci_high_per_sd
+		dataType: double
+		lineageTag: 7b31f9ee-3e3b-49d6-8683-21c69804067b
+		summarizeBy: sum
+		sourceColumn: ci_high_per_sd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column p_value
+		dataType: double
+		lineageTag: 00559c54-e1ca-4ae8-a483-18b16666bb86
+		summarizeBy: sum
+		sourceColumn: p_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_weeks
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d803db-6554-4ffe-acb4-503064cf6883
+		summarizeBy: none
+		sourceColumn: n_weeks
+
+		annotation SummarizationSetBy = Automatic
+
+	column r2
+		dataType: double
+		lineageTag: 1f2c463e-2b37-412f-98bf-36a17f2cbc70
+		summarizeBy: sum
+		sourceColumn: r2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Effect per SD' =
+			VAR _s = IF(HASONEVALUE(gold_rq1_effects[specification]), VALUES(gold_rq1_effects[specification]), "base")
+			RETURN CALCULATE(AVERAGE(gold_rq1_effects[effect_per_sd]), gold_rq1_effects[specification] = _s)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: RQ1 (EUR per MWh per SD)
+		lineageTag: 2b3c13fe-8385-40e5-b9e5-c05d9f73bec4
+
+	measure 'CI low' =
+			VAR _s = IF(HASONEVALUE(gold_rq1_effects[specification]), VALUES(gold_rq1_effects[specification]), "base")
+			RETURN CALCULATE(AVERAGE(gold_rq1_effects[ci_low_per_sd]), gold_rq1_effects[specification] = _s)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: RQ1 (EUR per MWh per SD)
+		lineageTag: c8915900-3024-4d48-bdb8-e7699b11b203
+
+	measure 'CI high' =
+			VAR _s = IF(HASONEVALUE(gold_rq1_effects[specification]), VALUES(gold_rq1_effects[specification]), "base")
+			RETURN CALCULATE(AVERAGE(gold_rq1_effects[ci_high_per_sd]), gold_rq1_effects[specification] = _s)
+		formatString: +0.00;-0.00;0.00
+		displayFolder: RQ1 (EUR per MWh per SD)
+		lineageTag: 822d98c4-ebd7-41eb-8934-617a6f92e280
+
+	partition gold_rq1_effects = m
+		mode: import
+		source =
+				let
+				    Source = Odbc.DataSource("Driver={Amazon Athena ODBC (x64)};AwsRegion=us-east-1;Catalog=AwsDataCatalog;Schema=swissenergy;Workgroup=primary;S3OutputLocation=s3://swissenergy-dl-353400075932/athena-results/;AuthenticationType=Default Credentials", [HierarchicalNavigation=true]),
+				    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+				    swissenergy_Schema = AwsDataCatalog_Database{[Name="swissenergy",Kind="Schema"]}[Data],
+				    gold_rq1_effects_Table = swissenergy_Schema{[Name="gold_rq1_effects",Kind="Table"]}[Data]
+				in
+				    gold_rq1_effects_Table
+

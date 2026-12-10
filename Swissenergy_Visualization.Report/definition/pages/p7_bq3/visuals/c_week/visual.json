@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_week",
+  "position": {
+    "x": 488,
+    "y": 124,
+    "z": 2000,
+    "width": 334,
+    "height": 104,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Band latest week"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Band latest week",
+              "nativeQueryRef": "Band latest week",
+              "displayName": "Latest week"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

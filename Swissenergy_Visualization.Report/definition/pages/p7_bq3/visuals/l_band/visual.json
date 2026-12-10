@@ -1,0 +1,200 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "l_band",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 6000,
+    "width": 1328,
+    "height": 804,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "week_start"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.week_start",
+              "nativeQueryRef": "week_start",
+              "displayName": "Week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "10-year max"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.10-year max",
+              "nativeQueryRef": "10-year max",
+              "displayName": "10-year max"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "10-year mean"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.10-year mean",
+              "nativeQueryRef": "10-year mean",
+              "displayName": "10-year mean"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "10-year min"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.10-year min",
+              "nativeQueryRef": "10-year min",
+              "displayName": "10-year min"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Fill last 52 weeks"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Fill last 52 weeks",
+              "nativeQueryRef": "Fill last 52 weeks",
+              "displayName": "Last 52 weeks"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#c2c2c2'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq3_reservoir_band.10-year max"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq3_reservoir_band.10-year mean"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#c2c2c2'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq3_reservoir_band.10-year min"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#257de0'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_bq3_reservoir_band.Fill last 52 weeks"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reservoir fill (% of capacity): last 52 weeks vs. the 10-year range'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

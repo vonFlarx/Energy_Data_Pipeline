@@ -31,3 +31,9 @@ Thumbs.db
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+
+# Power BI project: keep the report and model definition (JSON), ignore local cache and settings
+!Swissenergy_*.Report/**/*.json
+!Swissenergy_*.SemanticModel/**/*.json
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

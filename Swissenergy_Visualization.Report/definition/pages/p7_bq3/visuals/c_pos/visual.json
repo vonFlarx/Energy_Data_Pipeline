@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_pos",
+  "position": {
+    "x": 1562,
+    "y": 124,
+    "z": 5000,
+    "width": 334,
+    "height": 104,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_bq3_reservoir_band"
+                    }
+                  },
+                  "Property": "Band position now"
+                }
+              },
+              "queryRef": "gold_bq3_reservoir_band.Band position now",
+              "nativeQueryRef": "Band position now",
+              "displayName": "Position"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

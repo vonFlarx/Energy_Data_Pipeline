@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b_effects",
+  "position": {
+    "x": 24,
+    "y": 252,
+    "z": 2000,
+    "width": 1872,
+    "height": 440,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "driver"
+                }
+              },
+              "queryRef": "gold_rq1_effects.driver",
+              "nativeQueryRef": "driver",
+              "displayName": "Driver"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "season"
+                }
+              },
+              "queryRef": "gold_rq1_effects.season",
+              "nativeQueryRef": "season",
+              "displayName": "Season"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "Effect per SD"
+                }
+              },
+              "queryRef": "gold_rq1_effects.Effect per SD",
+              "nativeQueryRef": "Effect per SD",
+              "displayName": "Effect per 1 SD (EUR/MWh)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Effect on the premium per 1 SD, winter vs. summer'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c_rows",
+  "position": {
+    "x": 24,
+    "y": 124,
+    "z": 1000,
+    "width": 608,
+    "height": 104,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_pipeline_status"
+                    }
+                  },
+                  "Property": "Rows"
+                }
+              },
+              "queryRef": "v_pipeline_status.Rows",
+              "nativeQueryRef": "Rows",
+              "displayName": "Rows in Silver and Gold"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
