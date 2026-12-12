@@ -193,9 +193,9 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
    - ~~**RQ4:**~~ done: 200 flags reviewed (`docs/qc_review/qc_review_sample.csv`), precision 78 % for the whole lake (range 100 %, persistence 60 %, step 44 %) in `docs/qc_review/qc_review_results.md`; rerun `python scripts/qc_review_sample.py score` (needs `aws sso login` for the weighting). Team rule: unchanged positive snow depth for 3+ weeks = error.
    - ~~**RQ5 (60 → 15 min)**~~ measured 2026-12-03 (`analysis/rq5_resolution_switch.py`, `analysis/rq5_results.md`): handled in code, but not measured: aggregate drift around the switches
      (DE_LU/FR 2025-10-01, CH delivery day 2026-11-04), failed runs, list of code changes.
-   - **Dashboard tool:** midterm said Tableau, repo uses Power BI; the report must explain the switch.
-   - **RQ1 results stored twice** in Athena: `rq1_*` in `results/` (PR #7) and `gold_rq1_effects` in
-     `gold/results/` (PR #8). Pick one for report and dashboard, drop the other.
+   - ~~**Dashboard tool:**~~ report §7 explains the switch from Tableau to Power BI: the team had more expertise with Power BI.
+   - ~~**RQ1 results stored twice**~~ resolved 2026-12-12: the `results/rq1_*` tables (PR #7) and their
+     S3 prefix were dropped, and the RQ1 scripts no longer publish; `gold_rq1_effects` is the only RQ1 table.
    - **Glue catalog:** owner/layer/source/refresh table properties added in code 2026-12-03 (`silver_common.table_parameters`, `ALTER TABLE … SET TBLPROPERTIES` in `silver_to_gold.sql`); **live only after deploying the Silver and Gold Lambdas**.
    - **Evaluator access:** guideline wants URL/user/password; we only have SSO and no IAM users.
      Ask the lecturers how they want access (Identity Center group or read-only role).

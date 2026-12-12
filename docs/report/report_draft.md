@@ -37,7 +37,7 @@ all results backed by executable code on GitHub; screenshots wherever possible.*
 | GitHub repository | TODO (URL of `vonFlarx/Energy_Data_Pipeline`, check visibility / invite evaluators) |
 | AWS access portal | `https://hslu.awsapps.com/start` (IAM Identity Center) |
 | AWS account | `DLDW_202616` (`353400075932`), region `us-east-1` |
-| S3 bucket | `swissenergy-dl-353400075932` (`raw/`, `clean/`, `gold/` incl. `gold/results/`, `results/`, `athena-results/`) |
+| S3 bucket | `swissenergy-dl-353400075932` (`raw/`, `clean/`, `gold/` incl. `gold/results/`, `athena-results/`) |
 | Glue / Athena database | `swissenergy`, catalog `AwsDataCatalog`, workgroup `primary`, results location `s3://swissenergy-dl-353400075932/athena-results/` |
 | Dashboard | Power BI Desktop project `Swissenergy_Visualization.pbip` in the repository root (9 pages, Athena via ODBC, Import mode); open it in Power BI Desktop and refresh after `aws sso login`. Setup in `docs/dashboard_connection.md`. Offline fallback: `python scripts/export_gold.py` → CSV |
 | User / password for evaluators | **TODO — open issue:** we log in via SSO, there are no IAM users and project rules forbid long-lived keys. Clarify with the lecturers how evaluators get access (e.g. add them to the Identity Center group, or a read-only role). |
@@ -210,7 +210,7 @@ every build. Model result tables carry a table comment (`scripts/publish_results
   `swissenergy-lambda-role` (least privilege) and `swissenergy-transform-role`; deployed as code
   via `scripts/deploy_lambdas.py`. Running cost ≈ 1 USD/month.
 - **Storage layers & zones:** S3 medallion layout `raw/` (Bronze), `clean/` (Silver), `gold/`
-  (Gold), `gold/results/` and `results/` (model outputs), `athena-results/`.
+  (Gold), `gold/results/` (model outputs), `athena-results/`.
 - **File formats:** native in Bronze (XML, CSV, JSON, XLSX); Parquet in Silver and Gold.
 - **Catalog service:** AWS Glue Data Catalog.
 - **Core compute engines:** AWS Lambda (Python 3.12, AWS SDK for pandas layer) for ingestion and
@@ -298,11 +298,10 @@ Source: `SELECT * FROM swissenergy.v_pipeline_status` (2026-12-09; `python scrip
 regenerates all numbers in this chapter). `CHECK` Rerun right before submission.
 
 Model result tables (written by Python, not by the Gold Lambda): `gold_rq1_effects`,
-`gold_rq2_predictions`, `gold_rq2_scores` (`gold/results/`, `scripts/publish_results.py`) and
-`rq1_coefficients`, `rq1_effects`, `rq1_model_fit`, `rq1_weekly_fit`, `rq1_robustness`
-(`results/`, written by the RQ1 scripts). The report and the dashboard use `gold_rq1_effects`;
-the `results/rq1_*` tables are the raw output of the RQ1 scripts (all coefficients, fit per
-week) and serve as an audit trail.
+`gold_rq2_predictions`, `gold_rq2_scores` (`gold/results/`, `scripts/publish_results.py`). The
+report and the dashboard use `gold_rq1_effects`. An earlier set of RQ1 tables in `results/`
+(`rq1_*`, CSV) duplicated it and was removed on 2026-12-12; the RQ1 scripts keep their full
+output (all coefficients, fit per week) locally in `analysis/output/`.
 
 ### 4.2 Data formats & optimization
 - Bronze: native format for auditability and reprocessing.
@@ -314,8 +313,7 @@ week) and serve as an audit trail.
 | Bronze | `raw/` | 11,667 | 1,341 MB |
 | Silver | `clean/` | 358 | 39 MB |
 | Gold | `gold/` (incl. `gold/results/`) | 11 | 1.1 MB |
-| Results (RQ1 CSV) | `results/` | 5 | 0.1 MB |
-| Total | | 12,041 | 1,381 MB |
+| Total | | 12,036 | 1,381 MB |
 
 Parquet with compression shrinks the data about 34× from Bronze to Silver, and the weekly Gold
 grain another 35×. Typical queries scan well under 1 MB (§0): the dashboard query on
@@ -508,10 +506,10 @@ aggregated for one page each and stand alone.
   monitor); Lena works on Silver directly.
 - Decisions supported: fix the winter price early or wait (Claudia); how strongly and when to flag
   supply risk (Reto).
-- Tool: the midterm planned Tableau; we switched to Power BI Desktop because it is free on the
-  Windows machines we work on, connects to Athena through Amazon's ODBC driver with our SSO
-  session (no stored keys), and can be versioned in Git as a `.pbip` project (text files instead
-  of one binary file). `CHECK` reason with the dashboard owner.
+- Tool: the midterm planned Tableau; we switched to Power BI Desktop because the team had more
+  expertise with Power BI. It also suits our setup: it is free on the Windows machines we work
+  on, connects to Athena through Amazon's ODBC driver with our SSO session (no stored keys), and
+  can be versioned in Git as a `.pbip` project (text files instead of one binary file).
 - Pages and questions: 1 *Winter premium* → BQ1; 2 *Hydrology by region* → Reto's monitor;
   3 *RQ1 drivers*; 4 *RQ2 forecast*; 5 *Data lake* → pipeline status and RQ4; 6 *BQ2 Similar
   winters*; 7 *BQ3 Reservoir band*; 8 *BQ4 Rain to reservoir*; 9 *BQ5 Stability*.
@@ -739,7 +737,7 @@ but no early guess about which regions matter, and the regional analyses became 
 *(draft, review)*
 
 - **A running data lake.** Five public sources are ingested automatically every day by five
-  Lambdas; Silver and Gold are rebuilt daily. On 2026-12-09 the lake held 1.38 GB (12,041
+  Lambdas; Silver and Gold are rebuilt daily. On 2026-12-09 the lake held 1.38 GB (12,036
   objects), about 7.4 M Silver rows and weekly Gold tables back to 1991 (weather, snow) and 2015
   (market data), at a running cost of about 1 USD per month.
 - **Reliability shown in operation.** All 31 Gold builds logged since 2026-11-11 passed the 8
