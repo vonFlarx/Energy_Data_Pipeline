@@ -810,9 +810,6 @@ dashboard pages (2, 3, 4, 5, 8) as a grid here.
 | 8. Conclusions | 5 | X | X | X |
 
 ## Appendix C – Project Code Leads
-`CHECK` Pre-filled from the Git commit authors on `main` (12 Dec 2026); commits show who pushed the
-code, not necessarily who wrote it. Correct where needed.
-
 | Responsibility | Maximilian Scheider | Stefan Génevaux | Florian von Arx |
 |---|:---:|:---:|:---:|
 | Ingestion Lambdas, all five sources | | | X |
@@ -820,8 +817,8 @@ code, not necessarily who wrote it. Correct where needed.
 | Gold layer and Athena views (SQL) | | X | |
 | Deployment and backfill scripts | | | X |
 | RQ1 model and robustness | X | X | X |
-| RQ2 forecast and result tables | | | X |
-| RQ4 quality review, RQ5 analysis, BQ2–BQ5 | X | | |
+| RQ2 forecast and result tables | X | X | X |
+| RQ4 quality review, RQ5 analysis, BQ2–BQ5 | X | X | |
 | Power BI dashboard | | | X |
 | Architecture diagrams | X | | X |
 | Report | X | X | |
