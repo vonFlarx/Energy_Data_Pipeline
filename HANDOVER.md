@@ -190,7 +190,7 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
      **adjusted** R² the midterm promised (95 % CIs exist in `gold_rq1_effects`).
    - ~~**RQ3**~~ written 2026-12-03 (report §6.2): design comparison "one weekly fact table vs. grain-specific facts" not written up; list
      queries needing special handling (the 8 Gold checks are the consistency tests).
-   - **RQ4:** share flagged exists (`v_pipeline_status`); review sheet of 200 stratified flags ready in `docs/qc_review/qc_review_sample.csv` (fill `verdict`: error / valid / unsure), then `python scripts/qc_review_sample.py score`. **Manual reviews still open.**
+   - ~~**RQ4:**~~ done: 200 flags reviewed (`docs/qc_review/qc_review_sample.csv`), precision 78 % for the whole lake (range 100 %, persistence 60 %, step 44 %) in `docs/qc_review/qc_review_results.md`; rerun `python scripts/qc_review_sample.py score` (needs `aws sso login` for the weighting). Team rule: unchanged positive snow depth for 3+ weeks = error.
    - ~~**RQ5 (60 → 15 min)**~~ measured 2026-12-03 (`analysis/rq5_resolution_switch.py`, `analysis/rq5_results.md`): handled in code, but not measured: aggregate drift around the switches
      (DE_LU/FR 2025-10-01, CH delivery day 2026-11-04), failed runs, list of code changes.
    - **Dashboard tool:** midterm said Tableau, repo uses Power BI; the report must explain the switch.
