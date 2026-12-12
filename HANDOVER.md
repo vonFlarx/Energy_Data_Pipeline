@@ -175,8 +175,9 @@ Verify after every change: invoke → check output JSON (`errors`, row counts) �
 5. Dashboard: Power BI Desktop on Athena (Import mode), pages: premium, hydrology per region, RQ1, RQ2, data lake status. Setup in `docs/dashboard_connection.md`.
 6. Presentation (mid-December 2026): `docs/presentation_outline.md`. Freeze deploys one week before.
 7. Identify DE_LU sequence 2. Optional AWS Budget alert. GitHub Actions deploy via OIDC role (Task 4.1).
-8. **Final report** (draft `docs/report/report_draft.md`, structure = course guideline Table 4, 20 pages,
-   must go into the official template). Open points found on 2026-11-26 by comparing the midterm
+8. **Final report** (draft `docs/report/report_draft.md`, restructured 2026-12-12 to the official
+   template `DW_DL_Project_Template`: chapters 1–8, bibliography, appendices A–C; max. 20 pages for
+   chapters 1–8, appendices excluded). Open points found on 2026-11-26 by comparing the midterm
    presentation (29 Oct 2026) with the repo. The midterm promised these, so the report needs them:
    - ~~**BQ2 (Claudia)**~~ built 2026-12-03 (`analysis/business_questions.py`, `analysis/bq_results.md`): "Which past years looked most like this year, and what premium followed?" →
      ranked comparable years. Not built; e.g. distance on snow/fill anomalies per `hydro_year`.
