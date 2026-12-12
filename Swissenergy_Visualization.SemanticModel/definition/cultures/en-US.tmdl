@@ -1,2 +1,1942 @@
 cultureInfo en-US
 
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "v_weekly_wide.gas_price_eu": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Gas price EU"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "EU gas (USD/mmbtu)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.premium_vs_neighbours": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Premium vs neighbours"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Premium (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.summer_premium": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Summer premium"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Summer premium (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.winter_premium": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Winter premium"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter premium (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.premium_vs_de": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Premium vs DE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs Germany": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.premium_vs_fr": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Premium vs FR"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs France": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.premium_vs_itnord": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "Premium vs IT-Nord"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs Italy North": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.ch_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "CH price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Switzerland": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.de_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "DE price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Germany": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.fr_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "FR price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "France": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_weekly_wide.itnord_price": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_weekly_wide",
+			          "ConceptualProperty": "IT-Nord price"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Italy North": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_dim_week.period": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_dim_week",
+			          "ConceptualProperty": "Period"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Period": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_dim_week.iso_year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_dim_week",
+			          "ConceptualProperty": "iso_year"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_dim_week.week_start": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_dim_week",
+			          "ConceptualProperty": "week_start"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Week": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_hydro_weekly.reservoir_fill_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_hydro_weekly",
+			          "ConceptualProperty": "Reservoir fill %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reservoir fill (%)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_hydro_weekly.fill_anomaly_pp": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_hydro_weekly",
+			          "ConceptualProperty": "Fill anomaly pp"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fill vs. normal (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_hydro_weekly.snow_depth_anomaly_cm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_hydro_weekly",
+			          "ConceptualProperty": "Snow depth anomaly cm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Snow depth vs. normal (cm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Snow depth anomaly (cm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_hydro_weekly.precipitation_anomaly_mm": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_hydro_weekly",
+			          "ConceptualProperty": "Precipitation anomaly mm"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Precipitation anomaly (mm/week)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dim_region.region_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "dim_region",
+			          "ConceptualProperty": "Region name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Region": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.driver": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "driver"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Driver": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.season": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "season"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Season": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.effect_per_sd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "Effect per SD"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Effect per 1 SD (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.specification": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "specification"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Specification": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.effect_per_sd1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "effect_per_sd"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Effect per SD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.ci_low_per_sd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "ci_low_per_sd"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI low": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.ci_high_per_sd": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "ci_high_per_sd"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI high": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.p_value": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "p_value"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "p-value": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.r2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "r2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "R²": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.n_weeks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "n_weeks"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weeks": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.specification_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "Specification name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Model variant": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.robustness_gas": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "Robustness gas"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect per SD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.robustness_reservoir": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "Robustness reservoir"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect per SD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq1_effects.robustness_snow": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq1_effects",
+			          "ConceptualProperty": "Robustness snow"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect per SD": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_scores.weeks_ahead": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_scores",
+			          "ConceptualProperty": "Weeks ahead"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weeks ahead": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_scores.model_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_scores",
+			          "ConceptualProperty": "Model name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Model": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_scores.forecast_mae": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_scores",
+			          "ConceptualProperty": "Forecast MAE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Mean absolute error (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "MAE (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_scores.train": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_scores",
+			          "ConceptualProperty": "train"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Training period": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_scores.forecast_rmse": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_scores",
+			          "ConceptualProperty": "Forecast RMSE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "RMSE (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.target_week": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "target_week"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Week": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.actual_fill": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "Actual fill"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.forecast_weather_model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "Forecast weather model"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weather model": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.forecast_reservoir_model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "Forecast reservoir model"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reservoir-only model": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.forecast_normal_year": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "Forecast normal year"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Normal year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_rq2_predictions.horizon_weeks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_rq2_predictions",
+			          "ConceptualProperty": "horizon_weeks"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weeks ahead": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.table_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "table_name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Table": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.qc_flagged_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "QC flagged share"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Share flagged": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.qc_flagged_rows": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "QC flagged rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rows flagged by QC": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.rows": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "Rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rows in Silver and Gold": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.layer": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "layer"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Layer": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.row_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "row_count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rows": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.first_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "first_date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "First date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.last_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "last_date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Last date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "v_pipeline_status.qc_flagged_rows1": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "v_pipeline_status",
+			          "ConceptualProperty": "qc_flagged_rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "QC flagged": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.this_year_fill_anomaly": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "This year fill anomaly"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reservoir fill vs normal": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.this_year_precipitation_anomaly": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "This year precipitation anomaly"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Precipitation vs normal (13 weeks)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.analog_reference_week": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "Analog reference week"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reference week": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.this_year_snow_anomaly": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "This year snow anomaly"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Snow depth vs normal (4 weeks)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.premium_of_3_closest_winters": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "Premium of 3 closest winters"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Premium of the 3 closest winters (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.analog_distance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "Analog distance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Distance to this year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.analog_premium_rest_of_winter": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "Analog premium rest of winter"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Premium rest of winter (EUR/MWh)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.rank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "rank"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rank": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.distance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "distance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Distance": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.fill_anom": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "fill_anom"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fill (pp)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.snow_anom_4w": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "snow_anom_4w"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Snow (cm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.precip_anom_13w": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "precip_anom_13w"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Precip (mm)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq2_analog_years.premium_rest_of_winter": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq2_analog_years",
+			          "ConceptualProperty": "premium_rest_of_winter"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Premium rest of winter": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.region_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Region name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Region": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.band_vs_mean_by_region": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Band vs mean by region"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "pp vs. 10-year mean": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.band_fill_now": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Band fill now"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Fill now (%)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.band_position_now": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Band position now"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Position": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.band_vs_mean_now": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Band vs mean now"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs. 10-year mean": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.band_latest_week": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Band latest week"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Latest week": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.week_start": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "week_start"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Week": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.column10year_max": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "10-year max"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "10-year max": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.column10year_mean": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "10-year mean"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "10-year mean": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.column10year_min": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "10-year min"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "10-year min": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq3_reservoir_band.fill_last_52_weeks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq3_reservoir_band",
+			          "ConceptualProperty": "Fill last 52 weeks"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Last 52 weeks": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq4_lag_profile.lag_weeks": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq4_lag_profile",
+			          "ConceptualProperty": "lag_weeks"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weeks after the rain anomaly": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq4_lag_profile.region_name": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq4_lag_profile",
+			          "ConceptualProperty": "Region name"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Region": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq4_lag_profile.lag_correlation_summer": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq4_lag_profile",
+			          "ConceptualProperty": "Lag correlation summer"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Correlation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq4_lag_profile.lag_correlation_winter": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq4_lag_profile",
+			          "ConceptualProperty": "Lag correlation winter"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Correlation": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.window_mid": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "window_mid"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Window centre": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.gas_ci_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Gas CI high"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI high": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.gas_effect": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Gas effect"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.gas_ci_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Gas CI low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI low": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.reservoir_ci_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Reservoir CI high"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI high": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.reservoir_effect": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Reservoir effect"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.reservoir_ci_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Reservoir CI low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI low": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.snow_ci_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Snow CI high"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI high": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.snow_effect": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Snow effect"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Winter effect": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "gold_bq5_rolling_effects.snow_ci_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "gold_bq5_rolling_effects",
+			          "ConceptualProperty": "Snow CI low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "95% CI low": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

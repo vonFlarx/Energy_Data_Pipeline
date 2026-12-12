@@ -1,6 +1,21 @@
 table v_pipeline_status
 	lineageTag: 62976c32-4541-40bc-a626-404c80f04064
 
+	measure Rows = SUM(v_pipeline_status[row_count])
+		formatString: #,0
+		displayFolder: Data lake
+		lineageTag: 279811ac-a455-47bb-911e-be62db10a13f
+
+	measure 'QC flagged rows' = SUM(v_pipeline_status[qc_flagged_rows])
+		formatString: #,0
+		displayFolder: Data lake
+		lineageTag: f279a2dc-a0f4-4408-89e9-d15ccd9ccf40
+
+	measure 'QC flagged share' = DIVIDE([QC flagged rows], [Rows])
+		formatString: 0.00%
+		displayFolder: Data lake
+		lineageTag: aaba763f-9672-4b25-b551-7e3f7ae93360
+
 	column table_name
 		dataType: string
 		lineageTag: e5ea4233-53ee-4ab2-a116-2505e329432f
@@ -50,21 +65,6 @@ table v_pipeline_status
 		sourceColumn: qc_flagged_rows
 
 		annotation SummarizationSetBy = Automatic
-
-	measure 'Rows' = SUM(v_pipeline_status[row_count])
-		formatString: #,0
-		displayFolder: Data lake
-		lineageTag: 279811ac-a455-47bb-911e-be62db10a13f
-
-	measure 'QC flagged rows' = SUM(v_pipeline_status[qc_flagged_rows])
-		formatString: #,0
-		displayFolder: Data lake
-		lineageTag: f279a2dc-a0f4-4408-89e9-d15ccd9ccf40
-
-	measure 'QC flagged share' = DIVIDE([QC flagged rows], [Rows])
-		formatString: 0.00%
-		displayFolder: Data lake
-		lineageTag: aaba763f-9672-4b25-b551-7e3f7ae93360
 
 	partition v_pipeline_status = m
 		mode: import

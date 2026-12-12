@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "s_season",
   "position": {
     "x": 608,
     "y": 124,
     "z": 2000,
-    "width": 400,
     "height": 104,
+    "width": 400,
     "tabOrder": 2000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "gold_dim_week.Season",
-              "nativeQueryRef": "Season"
+              "nativeQueryRef": "Season",
+              "active": true
             }
           ]
         }

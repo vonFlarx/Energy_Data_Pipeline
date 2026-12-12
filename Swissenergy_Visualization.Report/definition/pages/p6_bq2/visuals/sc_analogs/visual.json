@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "sc_analogs",
   "position": {
     "x": 24,
     "y": 268,
     "z": 6000,
-    "width": 1044,
     "height": 788,
+    "width": 1044,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "gold_bq2_analog_years.Winter",
-              "nativeQueryRef": "Winter"
+              "nativeQueryRef": "Winter",
+              "active": true
             }
           ]
         },
@@ -64,6 +65,7 @@
               },
               "queryRef": "gold_bq2_analog_years.Analog distance",
               "nativeQueryRef": "Analog distance",
+              "active": true,
               "displayName": "Distance to this year"
             }
           ]

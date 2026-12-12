@@ -1,6 +1,16 @@
 table gold_bq4_lag_profile
 	lineageTag: eec75f5f-9b83-4066-9a49-73ff685f6689
 
+	measure 'Lag correlation summer' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "summer")
+		formatString: 0.00
+		displayFolder: BQ4 lag profile
+		lineageTag: af3dd80f-f337-4a3d-9052-8d8514e91513
+
+	measure 'Lag correlation winter' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "winter")
+		formatString: 0.00
+		displayFolder: BQ4 lag profile
+		lineageTag: 30b14471-56ad-4994-9a22-c42402ac4c08
+
 	column region
 		dataType: string
 		lineageTag: e482490e-904b-4b04-a175-1ac2149507e9
@@ -41,25 +51,15 @@ table gold_bq4_lag_profile
 
 	column 'Region order' = LOOKUPVALUE(dim_region[sort_order], dim_region[region], gold_bq4_lag_profile[region])
 		dataType: int64
+		isHidden
 		lineageTag: 1261b21f-1517-4d3f-b6f3-04f5f4e2e94d
 		summarizeBy: none
-		isHidden
 
 	column 'Region name' = LOOKUPVALUE(dim_region[Region name], dim_region[region], gold_bq4_lag_profile[region])
 		dataType: string
 		lineageTag: 7cda1bdc-a3b6-46d6-8a19-d9a7177a0c9b
 		summarizeBy: none
 		sortByColumn: 'Region order'
-
-	measure 'Lag correlation summer' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "summer")
-		formatString: 0.00
-		displayFolder: BQ4 lag profile
-		lineageTag: af3dd80f-f337-4a3d-9052-8d8514e91513
-
-	measure 'Lag correlation winter' = CALCULATE(AVERAGE(gold_bq4_lag_profile[corr]), gold_bq4_lag_profile[season] = "winter")
-		formatString: 0.00
-		displayFolder: BQ4 lag profile
-		lineageTag: 30b14471-56ad-4994-9a22-c42402ac4c08
 
 	partition gold_bq4_lag_profile = m
 		mode: import
@@ -71,4 +71,6 @@ table gold_bq4_lag_profile
 				    gold_bq4_lag_profile_Table = swissenergy_Schema{[Name="gold_bq4_lag_profile",Kind="Table"]}[Data]
 				in
 				    gold_bq4_lag_profile_Table
+
+	annotation PBI_ResultType = Table
 

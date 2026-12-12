@@ -79,22 +79,27 @@ table gold_dim_week
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Season' = IF(gold_dim_week[is_winter], "Winter (Oct-Mar)", "Summer (Apr-Sep)")
+	column Season = IF(gold_dim_week[is_winter], "Winter (Oct-Mar)", "Summer (Apr-Sep)")
 		dataType: string
 		lineageTag: 47b8fc88-2198-4a93-8a94-b5f8ab473b08
 		summarizeBy: none
 
 	column 'Month no' = MONTH(gold_dim_week[month_start])
 		dataType: int64
+		isHidden
 		lineageTag: 5f6f5b54-e793-4106-87aa-4993f6fc0a81
 		summarizeBy: none
-		isHidden
 
-	column 'Month' = FORMAT(gold_dim_week[month_start], "MMM")
+	column Month = FORMAT(gold_dim_week[month_start], "MMM")
 		dataType: string
 		lineageTag: 8b047dae-19fe-474e-aebf-3089f29f5ead
 		summarizeBy: none
 		sortByColumn: 'Month no'
+
+	column Period = IF(gold_dim_week[iso_year] <= 2020, "2015-2020", "2021-2026")
+		dataType: string
+		lineageTag: 9af64723-c197-4fb3-8334-8182dd23e559
+		summarizeBy: none
 
 	partition gold_dim_week = m
 		mode: import
@@ -106,4 +111,6 @@ table gold_dim_week
 				    gold_dim_week_Table = swissenergy_Schema{[Name="gold_dim_week",Kind="Table"]}[Data]
 				in
 				    gold_dim_week_Table
+
+	annotation PBI_ResultType = Table
 

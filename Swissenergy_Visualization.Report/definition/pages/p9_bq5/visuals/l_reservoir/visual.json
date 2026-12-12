@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "l_reservoir",
   "position": {
     "x": 24,
     "y": 124,
     "z": 1000,
-    "width": 608,
     "height": 932,
+    "width": 608,
     "tabOrder": 1000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "gold_bq5_rolling_effects.window_mid",
               "nativeQueryRef": "window_mid",
+              "active": true,
               "displayName": "Window centre"
             }
           ]

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b_snow",
+  "position": {
+    "x": 656,
+    "y": 136,
+    "z": 2000,
+    "height": 440,
+    "width": 608,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "Specification name"
+                }
+              },
+              "queryRef": "gold_rq1_effects.Specification name",
+              "nativeQueryRef": "Specification name",
+              "active": true,
+              "displayName": "Model variant"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_rq1_effects"
+                    }
+                  },
+                  "Property": "Robustness snow"
+                }
+              },
+              "queryRef": "gold_rq1_effects.Robustness snow",
+              "nativeQueryRef": "Robustness snow",
+              "displayName": "Winter effect per SD"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_rq1_effects"
+                  }
+                },
+                "Property": "Specification name"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Snow depth: always lowers the premium'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

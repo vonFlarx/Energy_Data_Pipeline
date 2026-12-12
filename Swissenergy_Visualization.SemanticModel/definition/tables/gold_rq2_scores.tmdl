@@ -1,6 +1,22 @@
 table gold_rq2_scores
 	lineageTag: 31113902-cdf2-42a2-9da2-c3263e0423cb
 
+	measure 'Forecast MAE' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2015-2023")
+			RETURN CALCULATE(AVERAGE(gold_rq2_scores[mae]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
+		formatString: 0.00
+		displayFolder: RQ2 errors (pp)
+		lineageTag: 8da26f11-040f-441d-aeb9-7991ac39ffca
+
+	measure 'Forecast RMSE' =
+			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
+			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2015-2023")
+			RETURN CALCULATE(AVERAGE(gold_rq2_scores[rmse]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
+		formatString: 0.00
+		displayFolder: RQ2 errors (pp)
+		lineageTag: 97f5ece5-0c96-463f-bcaf-72c672de96a9
+
 	column train
 		dataType: string
 		lineageTag: 82e8c028-c819-4ac8-96ba-1c9cf7e648fa
@@ -72,21 +88,24 @@ table gold_rq2_scores
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	measure 'Forecast MAE' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2000-2023")
-			RETURN CALCULATE(AVERAGE(gold_rq2_scores[mae]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
-		formatString: 0.00
-		displayFolder: RQ2 errors (pp)
-		lineageTag: 8da26f11-040f-441d-aeb9-7991ac39ffca
+	column 'Model order' = SWITCH(gold_rq2_scores[model], "climatology", 1, "persistence", 2, "reservoir", 3, "weather", 4, 9)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 45391043-b534-4ed4-a219-4935e0d28ab2
+		summarizeBy: none
 
-	measure 'Forecast RMSE' =
-			VAR _r = IF(HASONEVALUE(dim_region[region]), VALUES(dim_region[region]), "TotalCH")
-			VAR _t = IF(HASONEVALUE(gold_rq2_scores[train]), VALUES(gold_rq2_scores[train]), "2000-2023")
-			RETURN CALCULATE(AVERAGE(gold_rq2_scores[rmse]), dim_region[region] = _r, gold_rq2_scores[train] = _t)
-		formatString: 0.00
-		displayFolder: RQ2 errors (pp)
-		lineageTag: 97f5ece5-0c96-463f-bcaf-72c672de96a9
+	column 'Model name' = SWITCH(gold_rq2_scores[model], "climatology", "Normal year", "persistence", "Persistence", "reservoir", "Reservoir only", "weather", "Reservoir + weather", gold_rq2_scores[model])
+		dataType: string
+		lineageTag: 5cc331d0-45a3-411c-a666-e19cbfbb4822
+		summarizeBy: none
+		sortByColumn: 'Model order'
+
+	column 'Weeks ahead' = FORMAT(gold_rq2_scores[horizon], "0") & " wk"
+		dataType: string
+		lineageTag: 65fa3f05-cac5-497d-99e9-881c536d11b9
+		summarizeBy: none
+		sortByColumn: horizon
 
 	partition gold_rq2_scores = m
 		mode: import
@@ -98,4 +117,6 @@ table gold_rq2_scores
 				    gold_rq2_scores_Table = swissenergy_Schema{[Name="gold_rq2_scores",Kind="Table"]}[Data]
 				in
 				    gold_rq2_scores_Table
+
+	annotation PBI_ResultType = Table
 

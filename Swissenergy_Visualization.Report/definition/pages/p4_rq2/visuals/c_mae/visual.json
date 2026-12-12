@@ -1,16 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "c_mae",
   "position": {
     "x": 24,
-    "y": 676,
+    "y": 796,
     "z": 5000,
-    "width": 924,
-    "height": 380,
+    "height": 520,
+    "width": 1872,
     "tabOrder": 5000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,12 +23,32 @@
                       "Entity": "gold_rq2_scores"
                     }
                   },
-                  "Property": "horizon"
+                  "Property": "Weeks ahead"
                 }
               },
-              "queryRef": "gold_rq2_scores.horizon",
-              "nativeQueryRef": "horizon",
+              "queryRef": "gold_rq2_scores.Weeks ahead",
+              "nativeQueryRef": "Weeks ahead",
+              "active": true,
               "displayName": "Weeks ahead"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_region"
+                    }
+                  },
+                  "Property": "Region name"
+                }
+              },
+              "queryRef": "dim_region.Region name",
+              "nativeQueryRef": "Region name",
+              "displayName": "Region"
             }
           ]
         },
@@ -42,11 +62,11 @@
                       "Entity": "gold_rq2_scores"
                     }
                   },
-                  "Property": "model"
+                  "Property": "Model name"
                 }
               },
-              "queryRef": "gold_rq2_scores.model",
-              "nativeQueryRef": "model",
+              "queryRef": "gold_rq2_scores.Model name",
+              "nativeQueryRef": "Model name",
               "displayName": "Model"
             }
           ]
@@ -81,7 +101,7 @@
                     "Entity": "gold_rq2_scores"
                   }
                 },
-                "Property": "horizon"
+                "Property": "Weeks ahead"
               }
             },
             "direction": "Ascending"
@@ -89,6 +109,301 @@
         ],
         "isDefaultSort": true
       }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#9c9c9c'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "gold_rq2_scores"
+                          }
+                        },
+                        "Property": "Model name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Normal year'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#00b894'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "gold_rq2_scores"
+                          }
+                        },
+                        "Property": "Model name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Persistence'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#257de0'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "gold_rq2_scores"
+                          }
+                        },
+                        "Property": "Model name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Reservoir only'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#f47230'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "gold_rq2_scores"
+                          }
+                        },
+                        "Property": "Model name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Reservoir + weather'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "lineStyles": [
+        {
+          "properties": {
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "3D"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            },
+            "lineChartType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'straight'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Categorical'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "smallMultiplesLayout": [
+        {
+          "properties": {
+            "rowCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "columnCount": {
+              "expr": {
+                "Literal": {
+                  "Value": "5L"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -104,7 +419,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Forecast error by horizon (lower is better)'"
+                  "Value": "'Forecast error 2024-2026 by horizon and region (lower is better)'"
                 }
               }
             }

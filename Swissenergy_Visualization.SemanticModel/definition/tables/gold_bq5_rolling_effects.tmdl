@@ -1,6 +1,51 @@
 table gold_bq5_rolling_effects
 	lineageTag: 4754e64b-0804-4433-87b1-1d95768ca88c
 
+	measure 'Reservoir effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: c4e38ab8-d876-400d-94d7-df85492eda7c
+
+	measure 'Reservoir CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 299ceaec-1536-4be1-9518-24bc64acbf7f
+
+	measure 'Reservoir CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 7dd416c3-27b6-4ee3-bded-a0f1d5e3eaf8
+
+	measure 'Snow effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 3c04f76b-6acc-4436-b4dc-397c9756559e
+
+	measure 'Snow CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: fa92099e-9830-46ed-b5a9-a022fc4c133c
+
+	measure 'Snow CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 38968f8f-37b3-4235-b648-39803b0d9e3b
+
+	measure 'Gas effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 64f5582e-85de-4d71-aaca-b0e2f9224f02
+
+	measure 'Gas CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: 5d000e66-1791-44d3-838a-4f7504632f54
+
+	measure 'Gas CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
+		formatString: +0.00;-0.00;0.00
+		displayFolder: BQ5 rolling effects
+		lineageTag: b722ea45-59a3-4fde-af15-5743842b73eb
+
 	column window_start
 		dataType: dateTime
 		formatString: dd mmm yyyy
@@ -82,51 +127,6 @@ table gold_bq5_rolling_effects
 		lineageTag: ad24ff47-54e7-46dc-9bd7-1202c1c99e4b
 		summarizeBy: none
 
-	measure 'Reservoir effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: c4e38ab8-d876-400d-94d7-df85492eda7c
-
-	measure 'Reservoir CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 299ceaec-1536-4be1-9518-24bc64acbf7f
-
-	measure 'Reservoir CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "fill_end_anom_pp_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 7dd416c3-27b6-4ee3-bded-a0f1d5e3eaf8
-
-	measure 'Snow effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 3c04f76b-6acc-4436-b4dc-397c9756559e
-
-	measure 'Snow CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: fa92099e-9830-46ed-b5a9-a022fc4c133c
-
-	measure 'Snow CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "snow_depth_anom_cm_totalch")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 38968f8f-37b3-4235-b648-39803b0d9e3b
-
-	measure 'Gas effect' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[effect]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 64f5582e-85de-4d71-aaca-b0e2f9224f02
-
-	measure 'Gas CI low' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_low]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: 5d000e66-1791-44d3-838a-4f7504632f54
-
-	measure 'Gas CI high' = CALCULATE(AVERAGE(gold_bq5_rolling_effects[ci_high]), gold_bq5_rolling_effects[driver] = "gas_eu_usd_mmbtu")
-		formatString: +0.00;-0.00;0.00
-		displayFolder: BQ5 rolling effects
-		lineageTag: b722ea45-59a3-4fde-af15-5743842b73eb
-
 	partition gold_bq5_rolling_effects = m
 		mode: import
 		source =
@@ -137,4 +137,6 @@ table gold_bq5_rolling_effects
 				    gold_bq5_rolling_effects_Table = swissenergy_Schema{[Name="gold_bq5_rolling_effects",Kind="Table"]}[Data]
 				in
 				    gold_bq5_rolling_effects_Table
+
+	annotation PBI_ResultType = Table
 
