@@ -1,7 +1,7 @@
 """Collect the numbers the report needs (read-only).
 
 Writes docs/report/report_numbers.md with:
-  * storage size and object count per S3 prefix (raw/, clean/, gold/, results/)
+  * storage size and object count per S3 prefix (raw/, clean/, gold/)
   * one example query per layer with run time and bytes scanned
   * v_pipeline_status (row counts, ranges, QC-flagged rows)
   * completeness, timeliness and consistency checks for §5.3
@@ -26,7 +26,7 @@ from athena_io import ATHENA, BUCKET, DATABASE, S3, execute, read_sql  # noqa: E
 
 OUT = ROOT / "docs" / "report" / "report_numbers.md"
 GLUE = boto3.client("glue", region_name="us-east-1")
-PREFIXES = ["raw/", "clean/", "gold/", "results/"]
+PREFIXES = ["raw/", "clean/", "gold/"]
 
 EXAMPLE_QUERIES = {
     "Bronze (S3 listing, no Athena)": None,
