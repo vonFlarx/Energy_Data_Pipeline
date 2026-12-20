@@ -30,7 +30,7 @@
 
 | Group | Flags in Silver | Precision | 95 % interval |
 |---|---:|---:|---|
-| All | 35,418 | 78% | 74%-83% |
-| check: range | 16,264 | 100% | 92%-100% |
-| check: step | 451 | 44% | 29%-59% |
-| check: persistence | 18,703 | 60% | 55%-66% |
+| All | 35,492 | 78% | 74%-83% |
+| check: range | 16,311 | 100% | 92%-100% |
+| check: step | 457 | 44% | 29%-58% |
+| check: persistence | 18,724 | 60% | 55%-66% |

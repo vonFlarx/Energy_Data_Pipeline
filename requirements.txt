@@ -5,3 +5,5 @@ boto3>=1.35
 pandas>=2.2
 statsmodels>=0.14
 matplotlib>=3.8
+# scripts/publish_results.py (Parquet)
+pyarrow>=17
