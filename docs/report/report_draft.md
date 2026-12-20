@@ -536,8 +536,8 @@ once a day, so a daily refresh is enough. Figures 7.1–7.4 show the results for
 
 **BQ1 – Which winters had the highest premium, and did deficits match?** (Figure 7.1) The highest
 average winter premiums were 2025/26 (+23.7 EUR/MWh), 2021/22 (+22.9) and 2024/25 (+11.2); the
-running winter 2026/27 is at +23.9 after eleven weeks. All three started with below-normal reservoirs
-(−4 to −6 pp) and less snow than normal (−11 to −19 cm). Over the 11 complete winters since
+running winter 2026/27 is at +23.9 after eleven weeks. Averaged over the winter, the top
+three all had below-normal reservoirs (−4 to −6 pp) and less snow than normal (−11 to −19 cm). Over the 11 complete winters since
 2015/16, winters with below-normal reservoirs averaged +11.1 EUR/MWh, those with above-normal
 reservoirs +3.4. A deficit alone was not enough, though: 2015/16 and 2016/17 had the largest
 deficits (−8 and −9 pp) but only +5 EUR/MWh, because gas was cheap, while 2022/23 had full
