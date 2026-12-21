@@ -31,8 +31,8 @@ Detailed tables, example queries and access data are in Appendix A (does not cou
 |---|---|
 | Project title | Snow, Water and the Swiss Winter Premium |
 | Group name | AWS Token Furnace |
-| Students | Maximilian Scheider, `TODO` matriculation number, `TODO` e-mail · Stefan Génevaux, 25-863-192, stefan.genevaux@stud.hslu.ch · Florian von Arx, `TODO`, `TODO` |
-| Examiners | `TODO` three reviewers' titles and names |
+| Students | Maximilian Scheider, `TODO` matriculation number, `TODO` e-mail · Stefan Génevaux, 25-863-192, stefan.genevaux@stud.hslu.ch · Florian von Arx, 21-164-116, florian.vonarx@stud.hslu.ch |
+| Examiners | Dr. José A. Mancera (jose.mancera@hslu.ch), Dr. Jhonny Pincay Nieves (jhonny.pincaynieves@hslu.ch), PD Dr. Luis Terán (luis.teran@hslu.ch) |
 | GitHub | https://github.com/vonFlarx/Energy_Data_Pipeline (`CHECK` visibility, invite evaluators) |
 | Visualization/Demo | Power BI project `Swissenergy_Visualization.pbip` in the repository root; access to the live system: Appendix A.1 |
 | Place, date | Luzern, `TODO` |
