@@ -28,7 +28,7 @@ Detailed tables, example queries and access data are in Appendix A (does not cou
 | Group name | AWS Token Furnace |
 | Students | Maximilian Scheider, L1734934, maximilian.scheider@stud.hslu.ch · Stefan Génevaux, 25-863-192, stefan.genevaux@stud.hslu.ch · Florian von Arx, 21-164-116, florian.vonarx@stud.hslu.ch |
 | Examiners | Dr. José A. Mancera (jose.mancera@hslu.ch), Dr. Jhonny Pincay Nieves (jhonny.pincaynieves@hslu.ch), PD Dr. Luis Terán (luis.teran@hslu.ch) |
-| GitHub | https://github.com/vonFlarx/Energy_Data_Pipeline (repository visibility and evaluator access must be confirmed before submission) |
+| GitHub | https://github.com/vonFlarx/Energy_Data_Pipeline |
 | Visualization/Demo | Power BI project `Swissenergy_Visualization.pbip` in the repository root; access to the live system: Appendix A.1 |
 | Place, date | Luzern, 22 December 2026 |
 
@@ -83,6 +83,8 @@ precipitation, reservoir levels) and how much from **fuel prices** (gas).
 The data lake answers two analytical and three technical research questions, as presented at the
 midterm (29 October 2026):
 
+*Table 1.1: Research questions.*
+
 | # | Research question | Method | Answered in |
 |---|---|---|---|
 | RQ1 | To what extent do abundant hydrological resources reduce the Swiss winter premium, controlling for gas, load and season? | Weekly OLS 2015–2026, robust standard errors, 2022 dummy | §7.4 |
@@ -94,11 +96,15 @@ midterm (29 October 2026):
 #### 1.3.2 Business Intelligence Questions
 Three personas, defined at the midterm, use the warehouse:
 
+*Table 1.2: Personas.*
+
 | Persona | Role and need | Decision |
 |---|---|---|
 | Claudia | Procurement manager of a manufacturer: "I fix next winter's price in spring. Right now, I'm guessing." | Fix the winter price early, or wait |
 | Reto | Cantonal water manager: "Before every briefing I stitch SFOE, MeteoSwiss and SLF together." | How strongly, and when, to flag supply risk |
 | Dr. Lena | Postdoc in hydrology and energy: "Checking my 2050 models against today takes weeks of cleaning." | Which observed data to trust for calibration |
+
+*Table 1.3: Business intelligence questions.*
 
 | # | Persona | Business intelligence question | Answer form |
 |---|---|---|---|
@@ -118,6 +124,8 @@ Silver tables directly. All five are answered in §7.3.
 ### 2.1 Data Sources
 **Why the sources support the use case.** Each source covers one side of the question, and
 together they cover all of it:
+
+*Table 2.1: Data sources and their role.*
 
 | Source | Content | Role |
 |---|---|---|
@@ -202,6 +210,8 @@ and deployments are made from `main` with one script.
 
 ### 3.1 Data Source Documentation
 
+*Table 3.1: Source documentation.*
+
 | Source | Type | Endpoint | Authentication | Rate limit, pagination | Format |
 |---|---|---|---|---|---|
 | ENTSO-E | dynamic, daily | `web-api.tp.entsoe.eu/api` | security token (Lambda environment variable, injected at deploy) | 400 requests/min (we pause 1 s); at most one year per request, so the backfill runs in yearly windows | XML |
@@ -266,6 +276,8 @@ Parquet costs cents per month and needs no running server; RDS or Redshift would
 dollars per month for an always-on instance, add a load step and keep a second copy of the data
 without any benefit at this volume. A vector database has no use here (no text or embeddings).
 
+*Table 4.1: Tables of the data lake.*
+
 | Table | Layer | Grain | Rows | Range |
 |---|---|---|---:|---|
 | `entsoe_prices` | Silver | interval × zone × series | 828,130 | 2014-12-31 → 2026-12-23 |
@@ -279,14 +291,16 @@ without any benefit at this volume. A vector database has no use here (no text o
 | `gold_hydro_weekly` | Gold | week × region | 9,390 | 1990-12-31 → 2026-12-21 |
 
 Source: view `v_pipeline_status` on 22 Dec 2026. Two station tables (300 and 307 rows) and the
-result tables of §6.3 complete the lake. Live numbers can be refreshed with
-`scripts/report_numbers.py` immediately before submission and in chapters 4 and 5.
+result tables of §6.3 complete the lake. The numbers are
+reproducible with `scripts/report_numbers.py`.
 
 ### 4.2 Data Formats & Optimization
 - **Bronze:** the source's native format (XML, CSV, JSON, XLSX), so every delivery can be audited
   and reprocessed.
 - **Silver and Gold:** Parquet, which is columnar, compressed and typed, so Athena reads only the
   columns a query needs. Time-series tables are partitioned by `year`.
+
+*Table 4.2: Storage per layer.*
 
 | Layer | Prefix | Objects | Size |
 |---|---|---:|---:|
@@ -306,6 +320,8 @@ pays off even at this size: the same 2025 price average scans 0.29 MB with the `
 *Figure 4.1: Data model, Silver tables with natural keys and the Gold star schema.*
 
 Every table has a natural key; Silver deduplicates on it, and Gold checks it on every build:
+
+*Table 4.3: Natural keys and relationships.*
 
 | Table | Key | Relationship |
 |---|---|---|
@@ -362,17 +378,21 @@ Every table has a natural key; Silver deduplicates on it, and Gold checks it on 
 ### 5.3 Data Quality & Validation
 Measured on 22 Dec 2026 with read-only Athena queries (full table in Appendix A.3):
 
+*Table 5.1: Data quality by dimension.*
+
 | Dimension | Result |
 |---|---|
 | Accuracy | 0.01 % (prices) to 3.08 % (MeteoSwiss) of Silver rows are flagged; 78 % of the flags are real errors (RQ4, below) |
-| Consistency | 0 duplicate natural keys in all Silver and Gold tables; the 8 Gold build checks passed in all 43 builds logged since 11 Nov 2026 |
+| Consistency | 0 duplicate natural keys in all Silver and Gold tables; the 8 Gold build checks passed in all 43 builds logged from 11 Nov to 20 Dec 2026 |
 | Completeness | Every complete week since 2015 has 168 Swiss price hours, a premium and a gas price; reservoir fill is missing in 2 region-weeks (a gap in the SFOE source); Swiss load and generation have no missing hours since 20 Oct 2026, after a 10-hour gap from an API outage was re-fetched (Appendix A.6) |
-| Timeliness | Each source is as fresh as its publisher allows: prices one day ahead, load, generation and SLF 1 day, MeteoSwiss 2 days, SFOE 6 days, World Bank 49 days (measured at midday, before that day's Silver run) |
+| Timeliness | Each source is as fresh as its publisher allows: prices one day ahead, load, generation and SLF the same day, MeteoSwiss 1 day, SFOE 8 days, World Bank 51 days (measured in the evening, after that day's Silver run) |
 
 **How reliable are the automatic checks (RQ4)?** We drew a stratified random sample of 200 flagged
 values (MeteoSwiss 80, SLF 60, ENTSO-E 60, split evenly over the three checks) and judged each by
 hand, with the three values before and after as context, as a real error or a false alarm. We
 then weighted each stratum by its real number of flags in Silver:
+
+*Table 5.2: Precision of the automatic quality checks.*
 
 | Check | Reviewed | Flags in Silver | Precision, whole lake (95 % Wilson CI) |
 |---|---:|---:|---|
@@ -410,7 +430,7 @@ table; (5) the RQ5 comparison before and after the 15-minute switch (§3.3).
 
 ## 6 Data Warehouse
 
-### 6.1 Business goals and objectives
+### 6.1 Business Goals and Objectives
 - **Stakeholders and decision-makers:** the three personas of §1.3.2: Claudia (procurement),
   Reto (water management) and Lena (research).
 - **Goals:**
@@ -439,6 +459,8 @@ We use a **star schema** in Gold (Figure 4.1):
 
 **Which architecture avoids aggregation errors (RQ3)?** The sources arrive at four grains (15/60
 minutes, day, week, month). We compared two designs:
+
+*Table 6.1: Comparison of warehouse designs.*
 
 | | A: one wide weekly fact table | B (built): native grain in Silver, one weekly fact per subject in Gold |
 |---|---|---|
@@ -509,6 +531,8 @@ for meaning: blue for the observed or current value, grey for the normal range.
 The Power BI dashboard has ten pages, each built for one question; a header on every page states
 the question and how to read the page.
 
+*Table 7.1: Dashboard pages.*
+
 | Page | Main visuals | Source | Question |
 |---|---|---|---|
 | 1 Winter premium | cards for winter and summer premium and gas; weekly prices by country; premium by year, neighbour and month | `v_weekly_wide` | BQ1 |
@@ -527,7 +551,9 @@ once a day, so a daily refresh is enough. Figures 7.1–7.4 show the results for
 
 ![Figure 7.1: dashboard page 1, winter premium](figures/cropped/dashboard_p1.png)
 
-*Figure 7.1: Dashboard page 1, filtered to winter (Oct–Mar): weekly prices, premium by month, and premium by year and neighbour. Years are calendar years, so each bar covers January–March and October–December; the price lines bridge the summers that are filtered out.*
+*Figure 7.1: Dashboard page 1, filtered to winter (Oct–Mar): weekly prices, premium by month, and premium by year and neighbour.*
+
+*Note. Years are calendar years, so each bar covers January–March and October–December; the price lines bridge the summers that are filtered out.*
 
 **BQ1 – Which winters had the highest premium, and did deficits match?** (Figure 7.1) The highest
 average winter premiums were 2025/26 (+23.7 EUR/MWh), 2021/22 (+22.9) and 2024/25 (+11.2); the
@@ -569,8 +595,9 @@ snowmelt-dominated inflow.
 
 **BQ5 – Is the relationship stable from 2015 to 2026?** (Figure 7.4) On 37 rolling 3-year windows
 the winter effect of reservoir fill on the premium is negative in 36 and significant in 22; it
-ranged from about 0 to −1.08 EUR/MWh per pp. Snow is negative in 36 windows but significant in only
-10. Gas is positive in 29 windows, significant in 12, and negative in the latest windows. The
+ranged from about 0 to −1.08 EUR/MWh per pp. Snow is negative in 36 windows, but significant in
+only 10 of them. Gas is positive in 29 windows, significant in 12, and close to zero or negative in
+the latest windows. The
 direction of the hydrology effect is stable; its size, and the role of gas, changed after the
 energy crisis.
 
@@ -578,12 +605,16 @@ energy crisis.
 
 *Figure 7.4: Dashboard page 10: winter effects of reservoir fill, snow and gas on rolling 3-year windows, with 95 % band.*
 
-### 7.4 Answer to Research Questions
+*Note. Screenshot of 20 Dec 2026; it shows one window fewer than the text.*
+
+### 7.4 Answer to Business and Research Questions
 **RQ1 – How much does hydrology reduce the winter premium?** We estimate a weekly OLS model of the
 premium on the national snow, precipitation and reservoir anomalies and the gas price, each
 separately for summer and winter, with temperature, load, season and a 2022 dummy as controls, and
 Newey–West standard errors with 4 lags (Newey & West, 1987). Weeks 2015-01-05 to 2026-12-07,
 n = 623, R² = 0.42.
+
+*Table 7.2: RQ1 winter effects on the premium.*
 
 | Winter effect of 1 SD more … | on the premium (EUR/MWh) | 95 % CI | p |
 |---|---:|---|---:|
@@ -612,6 +643,8 @@ in Appendix A.4.
 anomaly 4, 13 and 26 weeks ahead with OLS on information known at the time: the current fill
 anomaly and the snow, precipitation and temperature anomalies of the preceding weeks. Training
 2015–2023, test 2024-01-01 to 2026-12-07 (154 weeks). Test error (MAE, pp of fill):
+
+*Table 7.3: RQ2 forecast error on the test period.*
 
 | Horizon | Normal year | Persistence | Reservoir only | Reservoir + weather | Gain vs. reservoir only | Gain vs. normal year |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -645,7 +678,7 @@ slightly below-average to very high premiums (BQ2), and, as in past winters (BQ1
 
 ### 8.1 Discussion of the Solution
 **Advantages.** Fully serverless and scheduled, at about 1 USD per month. Every layer can be rebuilt
-from the append-only Bronze layer. All infrastructure and logic is code in one repository, deployed
+from the append-only Bronze layer. All infrastructure and logic is code in one repository (AWS Token Furnace, 2026), deployed
 by one script. Quality problems are flagged, never silently removed.
 
 **Disadvantages.** Lambda limits (15 minutes, 3 GB) already force batching in the MeteoSwiss
@@ -662,12 +695,12 @@ and the regional analyses became possible.
 - **A running data lake:** five public sources are ingested automatically by five Lambdas, and
   Silver and Gold are rebuilt daily. On 22 Dec 2026 the lake held 1.52 GB in 16,157 objects, about
   7.4 million Silver rows and weekly Gold tables back to 1991 (weather, snow) and 2015 (market).
-- **Reliability in operation:** all 43 logged Gold builds passed the 8 checks, and two unannounced
+- **Reliability in operation:** all 43 logged Gold builds passed the 8 checks, and two
   source changes (the SFOE host move and the 15-minute switch) were absorbed without losing data.
   One ENTSO-E outage on 8 Dec 2026 left a 10-hour gap in load and generation, which was closed
   with a manual re-fetch (Appendix A.6).
-- **Research questions:** hydrology and gas together explain 42 % of the weekly premium, with
-  stable signs (RQ1); reservoir levels can be forecast three months ahead a third better than a
+- **Research questions:** the model with hydrology, gas and controls explains 42 % of the
+  weekly variation in the premium, and the hydrology effect keeps its direction (RQ1); reservoir levels can be forecast three months ahead a third better than a
   normal-year assumption (RQ2); grain-specific facts avoided aggregation errors (RQ3); 78 % of all
   quality flags are real errors (RQ4); the 15-minute switch caused no drift (RQ5).
 - **BI questions:** all five are answered on dashboard pages backed by Gold tables and views.
@@ -680,8 +713,8 @@ precipitation and reservoirs (BQ4).
 ### 8.3 Future Work
 - **Models:** a longer RQ2 test period; reservoir operation as an economic decision; cross-border
   flows and French nuclear availability as further drivers of the premium.
-- **Data:** map stations to real catchments instead of  cantons; add futures prices for Claudia's
-hedging decision.
+- **Data:** map stations to real catchments instead of cantons; add futures prices for Claudia's
+  hedging decision.
 - **Data quality (RQ4):** exempt zero from the persistence check for generation and prices; flag
   only the spike in the step check; measure recall; add a second reviewer.
 - **Operations:** deployment with GitHub Actions and an OIDC role, budget alerts, automated tests.
@@ -700,10 +733,7 @@ a pull request. Responsibility for the content stays with the team.
 ---
 
 ## Bibliography
-Format the entries in the HSLU template and author–year/BibTeX style before export.
-Midterm references [3] (S&P Global) and [17]–[19] (SFOE hydropower page, EPEX SPOT, Millet) are not
-cited in the text and were left out; [7] and [12]–[15] were never in the repository.
-
+- AWS Token Furnace. (2026). *Energy_Data_Pipeline* [Source code]. GitHub. https://github.com/vonFlarx/Energy_Data_Pipeline
 - AWS. (n.d.-a). *Amazon Athena user guide: Partitioning data; CREATE TABLE AS; pricing*. Retrieved December 2026, from https://docs.aws.amazon.com/athena/
 - AWS. (n.d.-b). *AWS Lambda developer guide: Lambda quotas; asynchronous invocation*. Retrieved December 2026, from https://docs.aws.amazon.com/lambda/
 - AWS. (n.d.-c). *Amazon EventBridge user guide: Creating rules that run on a schedule*. Retrieved December 2026, from https://docs.aws.amazon.com/eventbridge/
@@ -712,10 +742,10 @@ cited in the text and were left out; [7] and [12]–[15] were never in the repos
 - ENTSO-E. (2026). *Transparency Platform: day-ahead prices, actual load, generation per type, cross-border physical flows* [Data set]. https://transparency.entsoe.eu/
 - ETH Zurich Energy Science Center. (2023). *Energy security in a net zero emissions future for Switzerland*. ETH Zurich.
 - Few, S. (2006). *Information dashboard design*. O'Reilly.
-- Hellwig, M., Schober, D., & Woll, O. (2020). Measuring market integration … Swiss electricity market. *Energy Economics, 86*. Full title and volume details to verify.
-- Huisman, R., Michels, D., & Westgaard, S. (2015). Hydro reservoir levels and power price dynamics. *Journal of Energy and Development, 40*.
+- Hellwig, M., Schober, D., & Woll, O. (2020). Measuring market integration and estimating policy impacts on the Swiss electricity market. *Energy Economics, 86*, 104637. https://doi.org/10.1016/j.eneco.2019.104637
+- Huisman, R., Michels, D., & Westgaard, S. (2015). Hydro reservoir levels and power price dynamics: Empirical insight on the nonlinear influence of fuel and emission cost on Nord Pool day-ahead electricity prices. *Journal of Energy and Development, 40*(1/2), 149–187.
 - International Energy Agency. (2023). *Switzerland 2023*. IEA.
-- Keles, D., et al. (2020). Cross-border effects in interconnected electricity markets: Swiss prices. *Energy Economics, 90*. Full title and authors to verify.
+- Keles, D., Dehler-Holland, J., Densing, M., Panos, E., & Hack, F. (2020). Cross-border effects in interconnected electricity markets – an analysis of the Swiss electricity prices. *Energy Economics, 90*, 104802. https://doi.org/10.1016/j.eneco.2020.104802
 - MeteoSwiss. (n.d.). *Open data documentation* [Data set]. https://opendata.swiss/
 - Munzner, T. (2014). *Visualization analysis and design*. CRC Press.
 - Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica, 55*(3), 703–708.
@@ -731,6 +761,8 @@ cited in the text and were left out; [7] and [12]–[15] were never in the repos
 ## Appendix A – Additional Material
 
 ### A.1 Access to the system
+*Table A.1: Access data.*
+
 | Item | Value |
 |---|---|
 | GitHub repository | https://github.com/vonFlarx/Energy_Data_Pipeline |
@@ -739,15 +771,15 @@ cited in the text and were left out; [7] and [12]–[15] were never in the repos
 | S3 bucket | `swissenergy-dl-353400075932` (`raw/`, `clean/`, `gold/`, `athena-results/`) |
 | Glue / Athena | database `swissenergy`, catalog `AwsDataCatalog`, workgroup `primary`, results location `s3://swissenergy-dl-353400075932/athena-results/` |
 | Dashboard | `Swissenergy_Visualization.pbip` in the repository root; open in Power BI Desktop and refresh after `aws sso login` (setup: `docs/dashboard_connection.md`). Offline: `python scripts/export_gold.py` writes CSV files |
-| User / password | We log in via SSO; there are no IAM users, and project rules forbid long-lived keys. The lecturers' evaluator-access method must be confirmed (Identity Center group or read-only role). |
-
-The sandbox account lease and availability until grading must be confirmed.
+| User / password | We log in via SSO; there are no IAM users, and project rules forbid long-lived keys. There is therefore no shared user or password. |
 
 Quick check: `SELECT * FROM swissenergy.v_pipeline_status` lists every Silver and Gold table with
 row count, first and last date and flagged rows.
 
 ### A.2 Example queries per layer
 Run times and bytes scanned on 22 Dec 2026 (`docs/report/report_numbers.md`):
+
+*Table A.2: Example queries per layer.*
 
 | Layer | Query | Scanned |
 |---|---|---:|
@@ -760,17 +792,19 @@ Run times and bytes scanned on 22 Dec 2026 (`docs/report/report_numbers.md`):
 The quality, completeness and duplicate-key queries of §5.3 are in `scripts/report_numbers.py`.
 
 ### A.3 Data quality measures (22 Dec 2026)
+*Table A.3: Data quality measures.*
+
 | Dimension | Measure | Result |
 |---|---|---|
-| Accuracy | Share of Silver rows flagged | MeteoSwiss 3.08 % (109,138 of 3.54 M), SLF 1.47 % (33,062 of 2.24 M), ENTSO-E generation 1.12 % (6,879, mostly flat gas generation), World Bank 0.90 %, SFOE 0.09 %, load 0.11 % (114, of which 65 are implausible values on 17 Nov and 5, 12 and 14 Dec 2026), prices 0.01 % |
+| Accuracy | Share of Silver rows flagged | MeteoSwiss 3.08 % (109,159 of 3.54 M), SLF 1.47 % (33,062 of 2.24 M), ENTSO-E generation 1.12 % (6,879, mostly flat gas generation), World Bank 0.90 %, SFOE 0.09 %, load 0.11 % (114, of which 65 are implausible values on 17 Nov and 5, 12 and 14 Dec 2026), prices 0.01 % |
 | Accuracy | Precision of the flags (RQ4) | 78 % (95 % CI 74–83 %); range 100 %, persistence 60 %, step 44 % |
 | Consistency | Duplicate natural keys in 7 Silver and 2 Gold tables | 0 in every table |
 | Consistency | Gold build checks (8, fail the build if violated) | passed in all 43 builds logged 11 Nov – 20 Dec 2026 |
 | Completeness | Complete weeks since 2015 without 168 Swiss price hours | 0; the latest partial week is 2026-12-21 |
 | Completeness | Weeks since 2015 with missing premium or gas price | 0 of 625 |
-| Completeness | Region-weeks since 2015 with missing reservoir fill | 2019-06-10 for Graubünden and Ticino, plus the newest not-yet-published week for all regions |
+| Completeness | Region-weeks since 2015 with missing reservoir fill | 2019-06-10 for Graubünden and Ticino, plus the two newest weeks (14 and 21 Dec 2026), not yet published, for all regions |
 | Completeness | Region-weeks since 2015 with missing snow, precipitation or temperature anomaly | 0 of 624 complete weeks at the latest run |
-| Timeliness | Days between newest data and run date | prices −1 (day-ahead), load and generation 1, SLF 1, MeteoSwiss 2, SFOE 6, World Bank 49 |
+| Timeliness | Days between newest data and run date | prices −1 (day-ahead), load and generation 0, SLF 0, MeteoSwiss 1, SFOE 8, World Bank 51 |
 
 ### A.4 RQ1 and RQ2 details
 **RQ1 validation.** Incremental adjusted R² of the national model: hydrology 0.078, gas 0.053
@@ -839,6 +873,8 @@ remaining dashboard pages:
 ## Appendix B – Project Evaluation Grid
 Primary chapter responsibility is balanced across the team. The introduction and conclusions are shared.
 
+*Table B.1: Project evaluation grid.*
+
 | Evaluation criteria | Max. points | Maximilian Scheider | Stefan Génevaux | Florian von Arx |
 |---|---:|:---:|:---:|:---:|
 | 1. Introduction | 5 | X | X | X |
@@ -851,6 +887,8 @@ Primary chapter responsibility is balanced across the team. The introduction and
 | 8. Conclusions | 5 | X | X | X |
 
 ## Appendix C – Project Code Leads
+*Table C.1: Code project leads.*
+
 | Responsibility | Maximilian Scheider | Stefan Génevaux | Florian von Arx |
 |---|:---:|:---:|:---:|
 | Ingestion Lambdas, all five sources | | | X |
