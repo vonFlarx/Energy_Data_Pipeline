@@ -26,7 +26,7 @@ Detailed tables, example queries and access data are in Appendix A (does not cou
 |---|---|
 | Project title | Snow, Water and the Swiss Winter Premium |
 | Group name | AWS Token Furnace |
-| Students | Maximilian Scheider, L1734934, maximilian.scheider@stud.hslu.ch · Stefan Génevaux, 25-863-192, stefan.genevaux@stud.hslu.ch · Florian von Arx, 21-164-116, florian.vonarx@stud.hslu.ch |
+| Students | Maximilian Scheider, 25-863-143, maximilian.scheider@stud.hslu.ch · Stefan Génevaux, 25-863-192, stefan.genevaux@stud.hslu.ch · Florian von Arx, 21-164-116, florian.vonarx@stud.hslu.ch |
 | Examiners | Dr. José A. Mancera (jose.mancera@hslu.ch), Dr. Jhonny Pincay Nieves (jhonny.pincaynieves@hslu.ch), PD Dr. Luis Terán (luis.teran@hslu.ch) |
 | GitHub | https://github.com/vonFlarx/Energy_Data_Pipeline |
 | Visualization/Demo | Power BI project `Swissenergy_Visualization.pbip` in the repository root; access to the live system: Appendix A.1 |
@@ -771,7 +771,7 @@ a pull request. Responsibility for the content stays with the team.
 | S3 bucket | `swissenergy-dl-353400075932` (`raw/`, `clean/`, `gold/`, `athena-results/`) |
 | Glue / Athena | database `swissenergy`, catalog `AwsDataCatalog`, workgroup `primary`, results location `s3://swissenergy-dl-353400075932/athena-results/` |
 | Dashboard | `Swissenergy_Visualization.pbip` in the repository root; open in Power BI Desktop and refresh after `aws sso login` (setup: `docs/dashboard_connection.md`). Offline: `python scripts/export_gold.py` writes CSV files |
-| User / password | We log in via SSO; there are no IAM users, and project rules forbid long-lived keys. There is therefore no shared user or password. |
+| User / password | The evaluator login is given in the report submitted via ILIAS. The team itself logs in via SSO; project rules forbid long-lived access keys. |
 
 Quick check: `SELECT * FROM swissenergy.v_pipeline_status` lists every Silver and Gold table with
 row count, first and last date and flagged rows.
