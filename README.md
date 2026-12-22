@@ -75,6 +75,10 @@ scripts/           deploy_lambdas.py, backfill_2015_2026.py, build_gold.py, publ
 docs/              architecture/ (diagram), dashboard_connection.md, presentation_outline.md; archive/ holds the retired Learner Lab setup
 ```
 
+## 👥 Authors
+
+Group *AWS Token Furnace*, HSLU module Data Warehouse and Data Lake: Maximilian Scheider, Stefan Génevaux, Florian von Arx.
+
 ## 🎯 Status
 
 - [x] Ingestion for all five sources, scheduled with EventBridge

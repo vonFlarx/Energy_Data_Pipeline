@@ -60,12 +60,12 @@ Chart: `analysis/charts/bq4_precip_lag_profile.png`
 
 ## BQ5 (Lena): is the relationship stable over 2015-2026?
 
-RQ1 national model on rolling 3-year windows moved by 13 weeks (36 windows). Winter effect per unit (EUR/MWh), 95 % interval.
+RQ1 national model on rolling 3-year windows moved by 13 weeks (37 windows). Winter effect per unit (EUR/MWh), 95 % interval.
 
 | Driver | Windows with expected sign | Significant (p < 0.05) | Min effect | Max effect | First window | Last window |
 |---|---:|---:|---:|---:|---:|---:|
-| Reservoir fill (per pp) | 35/36 | 21/36 | -1.08 | +0.03 | -0.45 | -1.05 |
-| Snow depth (per cm) | 35/36 | 10/36 | -0.16 | +0.03 | +0.03 | -0.06 |
-| Gas (per USD/mmbtu) | 28/36 | 12/36 | -0.38 | +1.38 | +0.31 | -0.28 |
+| Reservoir fill (per pp) | 36/37 | 22/37 | -1.08 | +0.03 | -0.45 | -0.92 |
+| Snow depth (per cm) | 36/37 | 10/37 | -0.16 | +0.03 | +0.03 | -0.14 |
+| Gas (per USD/mmbtu) | 29/37 | 12/37 | -0.38 | +1.38 | +0.31 | +0.08 |
 
 Chart: `analysis/charts/bq5_rolling_effects.png`
